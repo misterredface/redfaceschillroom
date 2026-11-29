@@ -1,6 +1,5 @@
 (function () {
     "use strict";
-
     var perm = new Uint8Array(512);
     (function seed() {
         var p = [];
@@ -11,11 +10,9 @@
         }
         for (var m = 0; m < 512; m++) perm[m] = p[m & 255];
     })();
-
     function fade(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
     function lerp(a, b, t) { return (1 - t) * a + t * b; }
     function grad(h, x, y) { var v = h & 3; return ((v & 1) ? -x : x) + ((v & 2) ? -y : y); }
-
     function perlin(x, y) {
         var xi = Math.floor(x) & 255, yi = Math.floor(y) & 255;
         var xf = x - Math.floor(x), yf = y - Math.floor(y);
@@ -28,37 +25,28 @@
             v
         );
     }
-
     var CELL_SIZE = 10;
     var PAD = 40;
     var REPEL_RADIUS = 80;
-
     function setupGrid(containerEl, triggerEl, defaultMinOpacity) {
         var cvs = containerEl.querySelector("canvas");
         if (!cvs) return;
-
         var style = getComputedStyle(containerEl);
         var c1 = style.getPropertyValue('--grid-c1').trim() || "#b23a3a";
         var c2 = style.getPropertyValue('--grid-c2').trim() || "#1a0707";
-
         var isVisible = false;
         var fadeToOpacity = (defaultMinOpacity !== undefined) ? defaultMinOpacity : 0;
-
         var ctx = null;
         var points = null;
         var COLS = 20, ROWS = 10;
         var elapsedSecs = 0, prevTs = 0, animId = null;
         var mouseX = 0, mouseY = 0;
         var smX = 0, smY = 0, mSpeed = 0;
-
         var alphaVal = fadeToOpacity;
         var targetAlpha = fadeToOpacity;
-
         var initialized = false;
-
         var BASE_W = 220, BASE_H = 64;
         var target = triggerEl || containerEl;
-
         function buildGrid(w, h) {
             var totalW = w + PAD * 2;
             var totalH = h + PAD * 2;
@@ -66,7 +54,6 @@
             ROWS = Math.max(6, Math.round(totalH / CELL_SIZE));
             var cW = totalW / COLS;
             var cH = totalH / ROWS;
-
             points = [];
             for (var li = 0; li <= COLS; li++) {
                 var row = [];
@@ -80,14 +67,12 @@
                 points.push(row);
             }
         }
-
         function update(ts) {
             var ddx = mouseX - smX, ddy = mouseY - smY;
             mSpeed += (Math.sqrt(ddx * ddx + ddy * ddy) - mSpeed) * 0.2;
             mSpeed = Math.max(0, Math.min(60, mSpeed));
             smX += (mouseX - smX) * 0.1;
             smY += (mouseY - smY) * 0.1;
-
             for (var li = 0; li <= COLS; li++) {
                 for (var pi = 0; pi <= ROWS; pi++) {
                     var pt = points[li][pi];
@@ -106,18 +91,17 @@
                 }
             }
         }
-
         function draw(cw, ch) {
             ctx.clearRect(0, 0, cw, ch);
             ctx.lineWidth = 0.9;
-            ctx.shadowColor = c1;
+            let dynamicC1 = containerEl.style.getPropertyValue('--grid-c1').trim() || c1;
+            let dynamicC2 = containerEl.style.getPropertyValue('--grid-c2').trim() || c2;
+            ctx.shadowColor = dynamicC1;
             ctx.shadowBlur = 4;
-
             function getColor(m) {
-                if (m > 4) return c1;
-                return c2;
+                if (m > 4) return dynamicC1;
+                return dynamicC2;
             }
-
             for (var r = 0; r <= ROWS; r++) {
                 ctx.beginPath();
                 var m = 0;
@@ -135,7 +119,6 @@
                 }
                 ctx.stroke();
             }
-
             for (var c = 0; c <= COLS; c++) {
                 ctx.beginPath();
                 var m = 0;
@@ -154,7 +137,6 @@
                 ctx.stroke();
             }
         }
-
         function tick(ts) {
             if (containerEl.clientWidth > 0 &&
                 (containerEl.clientWidth !== BASE_W || containerEl.clientHeight !== BASE_H)) {
@@ -166,26 +148,21 @@
                 buildGrid(BASE_W, BASE_H);
                 initialized = true;
             }
-
             elapsedSecs += (ts - prevTs) * 0.001;
             prevTs = ts;
             update(elapsedSecs);
-
             if (alphaVal < targetAlpha) alphaVal = Math.min(targetAlpha, alphaVal + 0.1);
             else if (alphaVal > targetAlpha) alphaVal = Math.max(targetAlpha, alphaVal - 0.1);
             cvs.style.opacity = alphaVal.toFixed(3);
-
             if (targetAlpha === 0 && alphaVal < 0.02) {
                 cancelAnimationFrame(animId);
                 animId = null;
                 ctx.clearRect(0, 0, cvs.width, cvs.height);
                 return;
             }
-
             if (initialized && isVisible) draw(cvs.width, cvs.height);
             animId = requestAnimationFrame(tick);
         }
-
         function activate(e) {
             if (!initialized) {
                 BASE_W = containerEl.clientWidth || 220;
@@ -196,7 +173,6 @@
                 buildGrid(BASE_W, BASE_H);
                 initialized = true;
             }
-
             if (e.type === "focus") {
                 mouseX = BASE_W / 2;
                 mouseY = BASE_H / 2;
@@ -207,29 +183,24 @@
             }
             smX = mouseX; smY = mouseY; mSpeed = 0;
             targetAlpha = 1;
-
             if (!animId && isVisible) {
                 prevTs = performance.now();
                 animId = requestAnimationFrame(tick);
             }
         }
-
         function onPointerMove(e) {
             var rect = containerEl.getBoundingClientRect();
             mouseX = e.clientX - rect.left;
             mouseY = e.clientY - rect.top;
         }
-
         function deactivate() {
             targetAlpha = fadeToOpacity;
         }
-
         target.addEventListener("pointerenter", activate);
         target.addEventListener("pointermove", onPointerMove);
         target.addEventListener("pointerleave", deactivate);
         target.addEventListener("focus", activate);
         target.addEventListener("blur", deactivate);
-
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 isVisible = entry.isIntersecting;
@@ -243,9 +214,7 @@
                 }
             });
         }, { threshold: 0 });
-
         observer.observe(containerEl);
-
         if (fadeToOpacity > 0) {
             prevTs = performance.now();
             animId = requestAnimationFrame(tick);
@@ -255,7 +224,8 @@
     function init() {
         var buttons = document.querySelectorAll(".grid-button");
         for (var i = 0; i < buttons.length; i++) {
-            setupGrid(buttons[i], null, 0);
+            var opacity = parseFloat(buttons[i].getAttribute('data-opacity')) || 0;
+            setupGrid(buttons[i], null, opacity);
         }
 
         var navBar = document.querySelector(".nav-bar");
@@ -266,9 +236,12 @@
 
         var boxes = document.querySelectorAll(".grid-box, .grid-text-bg");
         for (var j = 0; j < boxes.length; j++) {
-            setupGrid(boxes[j], null, 0);
+            var boxOpacity = parseFloat(boxes[j].getAttribute('data-opacity')) || 0;
+            setupGrid(boxes[j], null, boxOpacity);
         }
     }
+
+    window.initGrid = init;
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", init);

@@ -106,6 +106,5 @@ option:not(.busy-cursor) {
 
 .busy-cursor {
     cursor: url("assets/cursor/frame00.webp") 5 5, auto;
-    /* fallback for Safari */
     animation: cursor-busy-animation 664ms step-end infinite;
 }
