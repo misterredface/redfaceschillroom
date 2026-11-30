@@ -72,7 +72,7 @@ function runPlaylistInit() {
         });
     }
 
-    // ── FIX: Fetch songs.json instead of directory listing ──
+    // ── FIX: Read directly from songs.json objects ──
     async function loadAutomaticSongs() {
         try {
             const response = await fetch('songs.json');
@@ -82,55 +82,16 @@ function runPlaylistInit() {
 
             songListEl.innerHTML = '<li style="padding:20px;color:var(--text-muted);text-align:center;">Loading songs...</li>';
 
-            const songPromises = audioFiles.map(async (fileName) => {
-                const filePath = `songs/${encodeURIComponent(fileName)}`;
-                const ext = fileName.split('.').pop().toLowerCase();
+            // Map the JSON objects directly to globalSongs
+            globalSongs = audioFiles.map(song => ({
+                title: song.title,
+                artist: song.artist,
+                album: song.album || '',
+                cover: song.cover || defaultCover,
+                file: song.file
+            }));
 
-                const fallbackData = {
-                    title: fileName.replace(/\.[^/.]+$/, ""),
-                    artist: "Unknown Artist",
-                    album: "Local File",
-                    cover: defaultCover,
-                    file: filePath
-                };
-
-                if (ext === 'wav') return fallbackData;
-
-                try {
-                    const fileResponse = await fetch(filePath);
-                    const blob = await fileResponse.blob();
-
-                    return new Promise((resolve) => {
-                        jsmediatags.read(blob, {
-                            onSuccess: (tag) => {
-                                const tags = tag.tags;
-                                let coverUrl = defaultCover;
-
-                                if (tags.picture) {
-                                    const { data, format } = tags.picture;
-                                    let base64String = "";
-                                    for (let i = 0; i < data.length; i++) base64String += String.fromCharCode(data[i]);
-                                    coverUrl = `data:${format};base64,${window.btoa(base64String)}`;
-                                }
-
-                                resolve({
-                                    title: tags.title || fallbackData.title,
-                                    artist: tags.artist || fallbackData.artist,
-                                    album: tags.album || fallbackData.album,
-                                    cover: coverUrl,
-                                    file: filePath
-                                });
-                            },
-                            onError: () => resolve(fallbackData)
-                        });
-                    });
-                } catch (e) {
-                    return fallbackData;
-                }
-            });
-
-            globalSongs = await Promise.all(songPromises);
-            globalSongs.sort((a, b) => a.file.localeCompare(b.file));
+            globalSongs.sort((a, b) => a.title.localeCompare(b.title));
             filteredSongs = [...globalSongs];
             renderPlaylist();
 
