@@ -448,6 +448,7 @@
     height: 20px;
 }
 
+/* ── Timeline Background with Song Info ── */
 .timeline-info-bg {
     background: rgba(0, 0, 0, 0.35);
     border: 1px solid var(--border);
@@ -456,7 +457,7 @@
     margin-top: 16px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
 }
@@ -470,6 +471,7 @@
     justify-content: space-between;
     align-items: center;
     font-size: 13px;
+    min-height: 18px;
 }
 
 .timeline-song-name {
@@ -491,12 +493,84 @@
     text-align: right;
 }
 
+/* Loading shimmer animation for song name/artist */
+.timeline-song-name.loading,
+.timeline-song-artist.loading {
+    background: linear-gradient(90deg, var(--text-muted) 25%, rgba(255, 255, 255, 0.1) 50%, var(--text-muted) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    color: transparent;
+    border-radius: 4px;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
 .timeline-times {
     display: flex;
     justify-content: space-between;
     font-size: 11px;
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
+}
+
+.timeline-times.loading span {
+    color: transparent;
+    background: linear-gradient(90deg, var(--text-muted) 25%, rgba(255, 255, 255, 0.1) 50%, var(--text-muted) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+    display: inline-block;
+    width: 35px;
+    height: 12px;
+}
+
+/* Progress bar inside timeline */
+.timeline-progress-container {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+[data-theme="light"] .timeline-progress-container {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.timeline-progress-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: var(--red-accent);
+    border-radius: 3px;
+    transition: width 0.1s linear;
+}
+
+/* Loading/indeterminate animation (Android-style installing line) */
+.timeline-progress-container.loading .timeline-progress-fill {
+    width: 30% !important;
+    animation: loading-slide 1.5s ease-in-out infinite;
+}
+
+@keyframes loading-slide {
+    0% {
+        left: -30%;
+    }
+
+    100% {
+        left: 100%;
+    }
 }
 
 @media (max-width: 900px) {

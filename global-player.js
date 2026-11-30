@@ -63,29 +63,14 @@ if (miniPlay) {
     miniOpen.addEventListener('click', (e) => {
         e.preventDefault();
         const playlistLink = document.querySelector('a.nav-item[href="playlist.html"]');
-        if (playlistLink) {
-            playlistLink.click();
-        } else {
-            window.location.href = 'playlist.html';
-        }
+        if (playlistLink) playlistLink.click();
+        else window.location.href = 'playlist.html';
     });
 }
 
-globalAudio.addEventListener('play', () => {
-    isPlaying = true;
-    setMiniPlayState(true);
-    localStorage.setItem('isPlaying', 'true');
-});
-
-globalAudio.addEventListener('pause', () => {
-    isPlaying = false;
-    setMiniPlayState(false);
-    localStorage.setItem('isPlaying', 'false');
-});
-
-globalAudio.addEventListener('timeupdate', () => {
-    localStorage.setItem('currentTime', globalAudio.currentTime);
-});
+globalAudio.addEventListener('play', () => { isPlaying = true; setMiniPlayState(true); localStorage.setItem('isPlaying', 'true'); });
+globalAudio.addEventListener('pause', () => { isPlaying = false; setMiniPlayState(false); localStorage.setItem('isPlaying', 'false'); });
+globalAudio.addEventListener('timeupdate', () => { localStorage.setItem('currentTime', globalAudio.currentTime); });
 
 document.addEventListener('DOMContentLoaded', () => {
     const savedSong = localStorage.getItem('savedSong');
@@ -94,16 +79,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const song = JSON.parse(savedSong);
         globalAudio.src = song.file;
         updateMiniPlayer(song);
-        globalAudio.addEventListener('loadedmetadata', () => {
-            globalAudio.currentTime = savedTime;
-        }, { once: true });
-        if (!window.location.pathname.includes('playlist.html')) {
-            showMiniPlayer();
-        }
+        globalAudio.addEventListener('loadedmetadata', () => { globalAudio.currentTime = savedTime; }, { once: true });
+        if (!window.location.pathname.includes('playlist.html')) showMiniPlayer();
     }
 });
 
-// ── SPA Router with .catch() fallback ──
+// ── SPA Router ──
 document.addEventListener('click', (e) => {
     const link = e.target.closest('a');
     if (link && link.hasAttribute('data-link')) {
@@ -116,7 +97,6 @@ document.addEventListener('click', (e) => {
                 const parser = new DOMParser();
                 const doc = parser.parseFromString(html, 'text/html');
 
-                // Load missing CSS files
                 const newLinks = doc.querySelectorAll('link[rel="stylesheet"]');
                 newLinks.forEach(oldLink => {
                     const href = oldLink.href;
@@ -129,32 +109,31 @@ document.addEventListener('click', (e) => {
                     }
                 });
 
-                // Swap Main Content
                 const newMain = doc.querySelector('main');
                 if (newMain) document.querySelector('main').replaceWith(newMain);
 
-                // Update Active Nav Tab & Highlight
+                // ── FIX: Update active nav and trigger highlight ──
                 document.querySelectorAll('.nav-item').forEach(item => {
                     item.classList.toggle('active', item.href === url);
                 });
-                if (window.moveHighlight) {
-                    window.moveHighlight(document.querySelector('.nav-item.active'));
-                }
 
-                // Update URL
+                // Wait a tick for DOM to settle, then move highlight
+                setTimeout(() => {
+                    if (window.moveHighlight) {
+                        window.moveHighlight(document.querySelector('.nav-item.active'));
+                    }
+                }, 50);
+
                 history.pushState({}, '', url);
 
-                // Reset init guards
                 if (url.includes('playlist.html')) {
                     if (window.resetMainInit) window.resetMainInit();
                 } else {
                     if (window.resetPlaylistInit) window.resetPlaylistInit();
                 }
 
-                // Dynamically load page-specific scripts
                 const newScripts = doc.querySelectorAll('script[src]');
                 let scriptsToLoad = [];
-
                 newScripts.forEach(oldScript => {
                     const src = oldScript.src;
                     const isLoaded = Array.from(document.querySelectorAll('script[src]')).some(s => s.src === src);
@@ -169,10 +148,8 @@ document.addEventListener('click', (e) => {
                     }
                 });
 
-                // Wait for scripts, then init UI
                 Promise.all(scriptsToLoad).then(() => {
                     if (window.initGrid) window.initGrid();
-
                     if (url.includes('playlist.html')) {
                         hideMiniPlayer();
                         if (window.initPlaylist) window.initPlaylist();
@@ -182,14 +159,61 @@ document.addEventListener('click', (e) => {
                     }
                 });
             })
-            // ── CRITICAL: .catch() at the end of fetch chain ──
             .catch(err => {
-                console.error('Router failed, falling back to normal navigation:', err);
+                console.error('Router failed:', err);
                 window.location.href = url;
             });
     }
 });
 
-window.addEventListener('popstate', () => {
-    window.location.reload();
-});
+window.addEventListener('popstate', () => { window.location.reload(); });
+
+// ── Navigation Highlight (moved from HTML) ──
+function setupNavigation() {
+    const navBar = document.querySelector('.nav-bar');
+    const highlight = document.querySelector('.nav-highlight');
+    const navItems = document.querySelectorAll('.nav-item');
+    if (!navBar || !highlight) return;
+
+    function moveHighlight(element) {
+        if (!element) return;
+        const navRect = navBar.getBoundingClientRect();
+        const elRect = element.getBoundingClientRect();
+        const scrollOffset = navBar.scrollLeft;
+        highlight.style.width = `${elRect.width}px`;
+        highlight.style.transform = `translateX(${elRect.left - navRect.left + scrollOffset}px)`;
+    }
+
+    window.moveHighlight = moveHighlight;
+
+    navItems.forEach(item => {
+        item.addEventListener('pointerenter', () => moveHighlight(item));
+        item.addEventListener('click', (e) => moveHighlight(item));
+    });
+
+    navBar.addEventListener('pointerleave', () => {
+        const activeItem = document.querySelector('.nav-item.active');
+        moveHighlight(activeItem);
+    });
+
+    let scrollTimeout;
+    navBar.addEventListener('scroll', () => {
+        highlight.style.transition = 'none';
+        const currentItem = document.querySelector('.nav-item:hover') || document.querySelector('.nav-item.active');
+        if (currentItem) moveHighlight(currentItem);
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
+            highlight.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        }, 100);
+    });
+
+    window.addEventListener('load', () => {
+        moveHighlight(document.querySelector('.nav-item.active'));
+    });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupNavigation);
+} else {
+    setupNavigation();
+}

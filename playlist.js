@@ -11,9 +11,7 @@ function initPlaylist() {
     if (isPlaylistInitialized) return;
     isPlaylistInitialized = true;
 
-    requestAnimationFrame(() => {
-        runPlaylistInit();
-    });
+    requestAnimationFrame(() => { runPlaylistInit(); });
 }
 
 function runPlaylistInit() {
@@ -39,10 +37,15 @@ function runPlaylistInit() {
     const currentArtist = document.getElementById('current-artist');
     const currentCover = document.getElementById('current-cover');
     const playerCard = document.getElementById('player-card');
-    const progressFill = document.getElementById('progress-fill');
-    const progressContainer = document.getElementById('progress-container');
-    const timeCurrent = document.getElementById('time-current');
-    const timeTotal = document.getElementById('time-total');
+
+    // Timeline elements
+    const timelineTitle = document.getElementById('timeline-title');
+    const timelineArtist = document.getElementById('timeline-artist');
+    const timelineProgressContainer = document.getElementById('timeline-progress-container');
+    const timelineProgressFill = document.getElementById('timeline-progress-fill');
+    const timelineCurrent = document.getElementById('timeline-current');
+    const timelineTotal = document.getElementById('timeline-total');
+    const timelineInfoBg = document.getElementById('timeline-info-bg');
 
     const defaultCover = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%231c141c'/%3E%3Ctext x='50' y='50' font-family='Arial' font-size='14' fill='%237a6d68' text-anchor='middle'%3ENo Cover%3C/text%3E%3C/svg%3E";
 
@@ -70,18 +73,14 @@ function runPlaylistInit() {
         });
     }
 
-    // ── FIX: Reads OBJECTS from songs.json. No .split() anywhere. ──
     async function loadAutomaticSongs() {
         try {
-            // Cache buster (?t=...) forces the browser to download the new JSON file
             const response = await fetch('songs.json?t=' + new Date().getTime());
             if (!response.ok) throw new Error('songs.json not found');
-
             const audioFiles = await response.json();
 
             songListEl.innerHTML = '<li style="padding:20px;color:var(--text-muted);text-align:center;">Loading songs...</li>';
 
-            // Map the JSON objects directly. No string splitting.
             globalSongs = audioFiles.map(song => ({
                 title: song.title || 'Unknown Title',
                 artist: song.artist || 'Unknown Artist',
@@ -110,7 +109,7 @@ function runPlaylistInit() {
             }
         } catch (err) {
             console.error(err);
-            songListEl.innerHTML = '<li style="padding:20px;color:var(--red-glow);text-align:center;">Failed to load songs.json. Run generate-songs.js and push it.</li>';
+            songListEl.innerHTML = '<li style="padding:20px;color:var(--red-glow);text-align:center;">Failed to load songs.json.</li>';
         }
     }
 
@@ -120,6 +119,20 @@ function runPlaylistInit() {
         currentTitle.textContent = song.title;
         currentArtist.textContent = song.artist;
         currentCover.src = song.cover;
+
+        // ── FIX: Update timeline info box ──
+        if (timelineTitle) {
+            timelineTitle.textContent = song.title;
+            timelineTitle.classList.remove('loading');
+        }
+        if (timelineArtist) {
+            timelineArtist.textContent = song.artist;
+            timelineArtist.classList.remove('loading');
+        }
+        if (timelineInfoBg) {
+            timelineInfoBg.classList.remove('loading');
+        }
+
         const color = await getDominantColor(song.cover);
         playerCard.style.setProperty('--grid-c1', color);
         document.querySelectorAll('.song-item').forEach((el) => {
@@ -139,6 +152,16 @@ function runPlaylistInit() {
         localStorage.setItem('currentTime', 0);
         if (window.updateMiniPlayer) window.updateMiniPlayer(song);
         loadSongUI(index);
+
+        // Show loading state on timeline while song loads
+        if (timelineProgressContainer) timelineProgressContainer.classList.add('loading');
+        if (timelineCurrent) {
+            timelineCurrent.textContent = '0:00';
+            timelineCurrent.parentElement.classList.add('loading');
+        }
+        if (timelineTotal) {
+            timelineTotal.textContent = '0:00';
+        }
     }
 
     function playSong() {
@@ -198,69 +221,65 @@ function runPlaylistInit() {
         iconRepeat.style.display = repeatMode === 2 ? 'none' : 'block';
         iconRepeat1.style.display = repeatMode === 2 ? 'block' : 'none';
     });
-
     btnShuffle.addEventListener('click', () => {
         shuffleMode = (shuffleMode === 1) ? 0 : 1;
         btnSmartShuffle.classList.remove('active');
         btnShuffle.classList.toggle('active', shuffleMode === 1);
     });
-
     btnSmartShuffle.addEventListener('click', () => {
         shuffleMode = (shuffleMode === 2) ? 0 : 2;
         btnShuffle.classList.remove('active');
         btnSmartShuffle.classList.toggle('active', shuffleMode === 2);
     });
-
     btnVolume.addEventListener('click', () => {
-        if (isMuted) {
-            globalAudio.volume = previousVolume;
-            volumeSlider.value = previousVolume;
-            iconVolume.style.display = 'block';
-            iconMute.style.display = 'none';
-        } else {
-            previousVolume = globalAudio.volume;
-            globalAudio.volume = 0;
-            volumeSlider.value = 0;
-            iconVolume.style.display = 'none';
-            iconMute.style.display = 'block';
-        }
+        if (isMuted) { globalAudio.volume = previousVolume; volumeSlider.value = previousVolume; iconVolume.style.display = 'block'; iconMute.style.display = 'none'; }
+        else { previousVolume = globalAudio.volume; globalAudio.volume = 0; volumeSlider.value = 0; iconVolume.style.display = 'none'; iconMute.style.display = 'block'; }
         isMuted = !isMuted;
     });
-
     volumeSlider.addEventListener('input', (e) => {
         globalAudio.volume = parseFloat(e.target.value);
         isMuted = globalAudio.volume === 0;
         iconVolume.style.display = isMuted ? 'none' : 'block';
         iconMute.style.display = isMuted ? 'block' : 'none';
     });
-
     btnCompact.addEventListener('click', () => {
         playlistLayout.classList.toggle('compact');
         btnCompact.classList.toggle('active');
     });
-
     searchInput.addEventListener('input', (e) => {
         const q = e.target.value.toLowerCase();
         filteredSongs = globalSongs.filter(s => s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q));
         renderPlaylist();
     });
 
+    // ── Timeline progress updates ──
     globalAudio.addEventListener('timeupdate', () => {
-        if (!progressFill) return;
-        progressFill.style.width = `${(globalAudio.currentTime / globalAudio.duration) * 100}%`;
-        timeCurrent.textContent = formatTime(globalAudio.currentTime);
+        if (!timelineProgressFill) return;
+        const pct = (globalAudio.currentTime / globalAudio.duration) * 100;
+        timelineProgressFill.style.width = `${pct}%`;
+        if (timelineCurrent) timelineCurrent.textContent = formatTime(globalAudio.currentTime);
+        // Remove loading state once we have duration
+        if (globalAudio.duration && !isNaN(globalAudio.duration)) {
+            if (timelineProgressContainer) timelineProgressContainer.classList.remove('loading');
+            if (timelineCurrent) timelineCurrent.parentElement.classList.remove('loading');
+        }
     });
 
     globalAudio.addEventListener('loadedmetadata', () => {
-        if (timeTotal) timeTotal.textContent = formatTime(globalAudio.duration);
+        if (timelineTotal) timelineTotal.textContent = formatTime(globalAudio.duration);
+        if (timelineProgressContainer) timelineProgressContainer.classList.remove('loading');
+        if (timelineCurrent) timelineCurrent.parentElement.classList.remove('loading');
     });
 
     globalAudio.addEventListener('ended', () => window.nextSong(true));
 
-    progressContainer.addEventListener('click', (e) => {
-        const rect = progressContainer.getBoundingClientRect();
-        globalAudio.currentTime = ((e.clientX - rect.left) / rect.width) * globalAudio.duration;
-    });
+    // Click on timeline progress to seek
+    if (timelineProgressContainer) {
+        timelineProgressContainer.addEventListener('click', (e) => {
+            const rect = timelineProgressContainer.getBoundingClientRect();
+            globalAudio.currentTime = ((e.clientX - rect.left) / rect.width) * globalAudio.duration;
+        });
+    }
 
     function formatTime(s) {
         if (isNaN(s)) return "0:00";

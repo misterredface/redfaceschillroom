@@ -75,12 +75,18 @@
                             <p id="current-artist">-</p>
                         </div>
 
-                        <div class="progress-wrapper">
-                            <span id="time-current">0:00</span>
-                            <div class="progress-bar-container" id="progress-container">
-                                <div class="progress-bar-fill" id="progress-fill"></div>
+                        <div class="timeline-info-bg" id="timeline-info-bg">
+                            <div class="timeline-song-info">
+                                <span class="timeline-song-name loading" id="timeline-title">Loading...</span>
+                                <span class="timeline-song-artist loading" id="timeline-artist">Loading...</span>
                             </div>
-                            <span id="time-total">0:00</span>
+                            <div class="timeline-progress-container loading" id="timeline-progress-container">
+                                <div class="timeline-progress-fill" id="timeline-progress-fill"></div>
+                            </div>
+                            <div class="timeline-times loading">
+                                <span id="timeline-current">0:00</span>
+                                <span id="timeline-total">0:00</span>
+                            </div>
                         </div>
 
                         <div class="timeline-info-bg">
@@ -222,6 +228,13 @@
             </button>
         </div>
     </div>
+
+
+    <script>
+        document.getElementById('continue-btn').addEventListener('click', () => {
+            document.getElementById('mobile-warning').classList.add('hidden');
+        });
+    </script>
 
     <footer class="site-footer">
         <p>&copy; All rights reserved by <span class="text-red">mr.redface</span>.</p>
