@@ -106,39 +106,6 @@
     color: var(--red-glow);
 }
 
-.progress-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 20px;
-    font-size: 12px;
-    color: var(--text-muted);
-}
-
-.progress-bar-container {
-    flex: 1;
-    height: 6px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 3px;
-    cursor: pointer;
-    position: relative;
-}
-
-[data-theme="light"] .progress-bar-container {
-    background: rgba(0, 0, 0, 0.1);
-}
-
-.progress-bar-fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 0%;
-    background: var(--red-accent);
-    border-radius: 3px;
-    pointer-events: none;
-}
-
 .player-controls {
     display: flex;
     flex-wrap: wrap;
@@ -147,32 +114,6 @@
     gap: 10px;
     margin-top: 20px;
     padding-bottom: 10px;
-}
-
-.control-btn {
-    background: transparent;
-    border: none;
-    color: var(--text);
-    cursor: pointer;
-    transition: color 0.2s, transform 0.2s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.control-btn svg {
-    width: 22px;
-    height: 22px;
-}
-
-.control-btn.small-btn svg {
-    width: 16px;
-    height: 16px;
-}
-
-.control-btn:hover {
-    color: var(--red-glow);
-    transform: scale(1.1);
 }
 
 .play-btn {
@@ -192,11 +133,6 @@
 
 .play-btn:hover {
     background: var(--red-accent);
-}
-
-.control-btn.active {
-    color: var(--red-glow);
-    text-shadow: 0 0 8px var(--red-accent);
 }
 
 .volume-container {
@@ -288,6 +224,17 @@
 
 #song-list::-webkit-scrollbar-thumb:hover {
     background: var(--red-accent);
+}
+
+.song-status-msg {
+    list-style: none;
+    padding: 20px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.song-status-msg.error {
+    color: var(--red-glow);
 }
 
 .song-item {
@@ -385,71 +332,7 @@
     }
 }
 
-.mini-player {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%) translateY(150%);
-    width: 90%;
-    max-width: 600px;
-    background: var(--surface);
-    border: 1px solid var(--border-warm);
-    border-radius: 999px;
-    display: flex;
-    align-items: center;
-    padding: 8px 16px;
-    gap: 16px;
-    backdrop-filter: blur(20px);
-    z-index: 9999;
-    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-}
-
-.mini-player.active {
-    transform: translateX(-50%) translateY(0);
-}
-
-.mini-player img {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 1px solid var(--border);
-}
-
-.mini-info {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-#mini-title {
-    font-weight: 600;
-    font-size: 14px;
-    color: var(--text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-#mini-artist {
-    font-size: 12px;
-    color: var(--text-muted);
-}
-
-.mini-controls {
-    display: flex;
-    gap: 8px;
-}
-
-.mini-controls .control-btn svg {
-    width: 20px;
-    height: 20px;
-}
-
-/* ── Timeline Background with Song Info ── */
-.timeline-info-bg {
+.song-status-box {
     background: rgba(0, 0, 0, 0.35);
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -462,11 +345,11 @@
     -webkit-backdrop-filter: blur(8px);
 }
 
-[data-theme="light"] .timeline-info-bg {
+[data-theme="light"] .song-status-box {
     background: rgba(255, 255, 255, 0.5);
 }
 
-.timeline-song-info {
+.song-status-info {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -474,7 +357,7 @@
     min-height: 18px;
 }
 
-.timeline-song-name {
+.song-status-name {
     font-weight: 600;
     color: var(--text);
     white-space: nowrap;
@@ -483,7 +366,7 @@
     max-width: 60%;
 }
 
-.timeline-song-artist {
+.song-status-artist {
     color: var(--red-glow);
     font-size: 12px;
     white-space: nowrap;
@@ -493,9 +376,8 @@
     text-align: right;
 }
 
-/* Loading shimmer animation for song name/artist */
-.timeline-song-name.loading,
-.timeline-song-artist.loading {
+.song-status-name.loading,
+.song-status-artist.loading {
     background: linear-gradient(90deg, var(--text-muted) 25%, rgba(255, 255, 255, 0.1) 50%, var(--text-muted) 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
@@ -513,54 +395,32 @@
     }
 }
 
-.timeline-times {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-}
-
-.timeline-times.loading span {
-    color: transparent;
-    background: linear-gradient(90deg, var(--text-muted) 25%, rgba(255, 255, 255, 0.1) 50%, var(--text-muted) 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
-    border-radius: 4px;
-    display: inline-block;
-    width: 35px;
-    height: 12px;
-}
-
-/* Progress bar inside timeline */
-.timeline-progress-container {
+.song-loading-bar {
     height: 6px;
-    background: rgba(255, 255, 255, 0.1);
     border-radius: 3px;
-    cursor: pointer;
-    position: relative;
+    background: rgba(255, 255, 255, 0.1);
     overflow: hidden;
+    position: relative;
+    display: none;
 }
 
-[data-theme="light"] .timeline-progress-container {
+[data-theme="light"] .song-loading-bar {
     background: rgba(0, 0, 0, 0.1);
 }
 
-.timeline-progress-fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 0%;
-    background: var(--red-accent);
-    border-radius: 3px;
-    transition: width 0.1s linear;
+.song-loading-bar.loading {
+    display: block;
 }
 
-/* Loading/indeterminate animation (Android-style installing line) */
-.timeline-progress-container.loading .timeline-progress-fill {
-    width: 30% !important;
-    animation: loading-slide 1.5s ease-in-out infinite;
+.song-loading-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -30%;
+    width: 30%;
+    background: var(--red-accent);
+    border-radius: 3px;
+    animation: loading-slide 1.2s ease-in-out infinite;
 }
 
 @keyframes loading-slide {
