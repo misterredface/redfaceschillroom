@@ -345,52 +345,6 @@
     <script src="grid-button.js"></script>
     <script src="main.js"></script>
 
-    <script>
-        document.getElementById('continue-btn').addEventListener('click', () => {
-            document.getElementById('mobile-warning').classList.add('hidden');
-        });
-
-        const navBar = document.querySelector('.nav-bar');
-        const highlight = document.querySelector('.nav-highlight');
-        const navItems = document.querySelectorAll('.nav-item');
-
-        function moveHighlight(element) {
-            if (!element) return;
-            const navRect = navBar.getBoundingClientRect();
-            const elRect = element.getBoundingClientRect();
-            const scrollOffset = navBar.scrollLeft;
-            highlight.style.width = `${elRect.width}px`;
-            highlight.style.transform = `translateX(${elRect.left - navRect.left + scrollOffset}px)`;
-        }
-
-        window.moveHighlight = moveHighlight;
-
-        navItems.forEach(item => {
-            item.addEventListener('pointerenter', () => moveHighlight(item));
-            item.addEventListener('click', (e) => moveHighlight(item));
-        });
-
-        navBar.addEventListener('pointerleave', () => {
-            const activeItem = document.querySelector('.nav-item.active');
-            moveHighlight(activeItem);
-        });
-
-        let scrollTimeout;
-        navBar.addEventListener('scroll', () => {
-            highlight.style.transition = 'none';
-            const currentItem = document.querySelector('.nav-item:hover') || document.querySelector('.nav-item.active');
-            if (currentItem) moveHighlight(currentItem);
-            clearTimeout(scrollTimeout);
-            scrollTimeout = setTimeout(() => {
-                highlight.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
-            }, 100);
-        });
-
-        window.addEventListener('load', () => {
-            moveHighlight(document.querySelector('.nav-item.active'));
-        });
-    </script>
-
     <div id="mini-player" class="mini-player">
         <img id="mini-cover" src="assets/image.png" alt="Cover">
         <div class="mini-info">
