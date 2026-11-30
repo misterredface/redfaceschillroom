@@ -60,7 +60,6 @@ if (miniPlay) {
         else globalAudio.pause();
     });
 
-    // ── FIX: Use SPA router instead of full page reload ──
     miniOpen.addEventListener('click', (e) => {
         e.preventDefault();
         const playlistLink = document.querySelector('a.nav-item[href="playlist.html"]');

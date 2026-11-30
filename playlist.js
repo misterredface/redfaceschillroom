@@ -72,7 +72,7 @@ function runPlaylistInit() {
         });
     }
 
-    // ── FIX: Read directly from songs.json objects ──
+    // ── FIX: Fetch songs.json instead of the songs/ folder ──
     async function loadAutomaticSongs() {
         try {
             const response = await fetch('songs.json');
