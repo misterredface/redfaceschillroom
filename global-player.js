@@ -8,6 +8,37 @@ let previousVolume = 1;
 let playerClosed = false;
 let songsPromise = null;
 
+/* ---------- volume + fades ---------- */
+let userVolume = 1;
+try {
+    const savedVol = parseFloat(localStorage.getItem('volume'));
+    if (!isNaN(savedVol)) userVolume = Math.min(1, Math.max(0, savedVol));
+} catch (e) { }
+let fadeRAF = null;
+let fading = false;
+
+function applyVol(v) {
+    globalAudio.volume = Math.min(1, Math.max(0, v));
+}
+function fadeTo(target, ms, done) {
+    if (fadeRAF) cancelAnimationFrame(fadeRAF);
+    const from = globalAudio.volume;
+    const start = performance.now();
+    fading = true;
+    function step(now) {
+        const k = Math.min(1, (now - start) / ms);
+        const eased = k * k * (3 - 2 * k);
+        applyVol(from + (target - from) * eased);
+        if (k < 1) fadeRAF = requestAnimationFrame(step);
+        else { fadeRAF = null; fading = false; if (done) done(); }
+    }
+    fadeRAF = requestAnimationFrame(step);
+}
+window.fadePause = () => {
+    if (!globalAudio.src) return;
+    fadeTo(0, 240, () => globalAudio.pause());
+};
+
 const fallbackCover = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%231c141c'/%3E%3Ctext x='50' y='50' font-family='Arial' font-size='14' fill='%237a6d68' text-anchor='middle'%3ENo Cover%3C/text%3E%3C/svg%3E";
 
 const miniPlayer = document.getElementById('mini-player');
@@ -53,18 +84,25 @@ function syncVolumeUI() {
     });
     const slider = document.getElementById('volume-slider');
     if (slider) slider.value = globalAudio.volume;
+    const miniSlider = document.getElementById('mini-volume-slider');
+    if (miniSlider) miniSlider.value = globalAudio.volume;
 }
 window.syncVolumeUI = syncVolumeUI;
 
 window.setVolume = value => {
     globalAudio.muted = false;
-    globalAudio.volume = Math.max(0, Math.min(1, value));
+    userVolume = Math.max(0, Math.min(1, value));
+    localStorage.setItem('volume', String(userVolume));
+    if (!fading) applyVol(userVolume);
 };
 
 window.toggleMute = () => {
     if (globalAudio.muted) {
         globalAudio.muted = false;
-        if (globalAudio.volume === 0) globalAudio.volume = previousVolume || 1;
+        if (globalAudio.volume === 0) {
+            userVolume = previousVolume || 1;
+            applyVol(userVolume);
+        }
     } else {
         if (globalAudio.volume > 0) previousVolume = globalAudio.volume;
         globalAudio.muted = true;
@@ -133,6 +171,7 @@ window.loadSong = index => {
     localStorage.setItem('savedSong', JSON.stringify(song));
     localStorage.setItem('currentTime', '0');
     playerClosed = false;
+    localStorage.removeItem('playerClosed');
     updateMiniPlayer(song);
     if (window.onSongChange) window.onSongChange(song, index);
     if (!window.location.pathname.includes('playlist.html')) showMiniPlayer();
@@ -191,6 +230,10 @@ globalAudio.addEventListener('play', () => {
     isPlaying = true;
     setMiniPlayState(true);
     localStorage.setItem('isPlaying', 'true');
+    // fade in when the volume was ramped down (pause / song switch)
+    if (!globalAudio.muted && globalAudio.volume < userVolume - 0.01) {
+        fadeTo(userVolume, 420);
+    }
 });
 globalAudio.addEventListener('pause', () => {
     isPlaying = false;
@@ -215,6 +258,7 @@ globalAudio.addEventListener('error', () => {
 });
 globalAudio.addEventListener('volumechange', syncVolumeUI);
 
+/* ---------- mini player controls ---------- */
 if (miniPlay) {
     miniPlay.addEventListener('click', () => {
         if (!globalAudio.src) {
@@ -227,7 +271,7 @@ if (miniPlay) {
             return;
         }
         if (globalAudio.paused) globalAudio.play().catch(() => { });
-        else globalAudio.pause();
+        else window.fadePause();
     });
 }
 
@@ -239,6 +283,9 @@ if (miniNext) miniNext.addEventListener('click', () => window.nextSong(false));
 
 const miniVolume = document.getElementById('mini-volume');
 if (miniVolume) miniVolume.addEventListener('click', () => window.toggleMute());
+
+const miniVolSlider = document.getElementById('mini-volume-slider');
+if (miniVolSlider) miniVolSlider.addEventListener('input', e => window.setVolume(parseFloat(e.target.value)));
 
 const miniOpen = document.getElementById('mini-open');
 if (miniOpen) {
@@ -253,29 +300,48 @@ const miniClose = document.getElementById('mini-close');
 if (miniClose) {
     miniClose.addEventListener('click', () => {
         playerClosed = true;
-        globalAudio.pause();
+        localStorage.setItem('playerClosed', 'true');
+        window.fadePause();
         hideMiniPlayer();
     });
 }
 
+/* ---------- themes (dark / light / coral), remembered ---------- */
+const THEMES = ['dark', 'light', 'coral'];
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    if (window.refreshAtmosphere) window.refreshAtmosphere();
+}
+
+/* ---------- SPA navigation: cache + prefetch + fade ---------- */
+const pageCache = new Map();
+function prefetchPage(url) {
+    const abs = new URL(url, location.href).href;
+    if (!pageCache.has(abs)) {
+        pageCache.set(abs, fetch(abs).then(r => r.text()).catch(() => null));
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const themeToggle = document.getElementById('theme-toggle');
-    const root = document.documentElement;
     const savedTheme = localStorage.getItem('theme');
     const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (savedTheme === 'light' || (!savedTheme && !systemPrefersDark)) {
-        root.setAttribute('data-theme', 'light');
-    } else {
-        root.setAttribute('data-theme', 'dark');
-    }
+    applyTheme(savedTheme || (systemPrefersDark ? 'dark' : 'light'));
     if (themeToggle) {
         themeToggle.addEventListener('click', () => {
-            const newTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            root.setAttribute('data-theme', newTheme);
-            localStorage.setItem('theme', newTheme);
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = THEMES[(THEMES.indexOf(current) + 1) % THEMES.length];
+            applyTheme(next);
         });
     }
 
+    // warm the caches so the first page switch feels instant
+    setTimeout(() => { prefetchPage('index.html'); prefetchPage('playlist.html'); }, 500);
+    setTimeout(() => window.loadSongs(), 1200);
+
+    // restore session
+    playerClosed = localStorage.getItem('playerClosed') === 'true';
     const savedSong = localStorage.getItem('savedSong');
     if (savedSong) {
         try {
@@ -286,10 +352,14 @@ document.addEventListener('DOMContentLoaded', () => {
             globalAudio.addEventListener('loadedmetadata', () => {
                 globalAudio.currentTime = savedTime;
             }, { once: true });
-            if (!window.location.pathname.includes('playlist.html')) showMiniPlayer();
-            if (localStorage.getItem('isPlaying') === 'true') globalAudio.play().catch(() => { });
+            if (!playerClosed) {
+                if (!window.location.pathname.includes('playlist.html')) showMiniPlayer();
+                if (localStorage.getItem('isPlaying') === 'true') globalAudio.play().catch(() => { });
+            }
         } catch (e) { }
     }
+    applyVol(userVolume);
+    syncVolumeUI();
 
     const continueBtn = document.getElementById('continue-btn');
     if (continueBtn) {
@@ -306,78 +376,96 @@ document.addEventListener('click', e => {
     e.preventDefault();
     const url = link.href;
 
-    fetch(url)
-        .then(res => res.text())
-        .then(html => {
-            const doc = new DOMParser().parseFromString(html, 'text/html');
+    // clicking the tab of the page you are already on: do nothing
+    if (new URL(url).pathname === location.pathname) return;
 
-            doc.querySelectorAll('link[rel="stylesheet"]').forEach(newLink => {
-                const href = newLink.href;
-                const alreadyLoaded = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some(l => l.href === href);
-                if (!alreadyLoaded) {
-                    const el = document.createElement('link');
-                    el.rel = 'stylesheet';
-                    el.href = href;
-                    document.head.appendChild(el);
-                }
-            });
+    const currentMain = document.querySelector('main');
+    const swapStart = performance.now();
+    if (currentMain) currentMain.classList.add('page-out');
 
-            const newMain = doc.querySelector('main');
-            const currentMain = document.querySelector('main');
-            if (newMain && currentMain) currentMain.replaceWith(newMain);
+    let promise = pageCache.get(url);
+    if (!promise) {
+        promise = fetch(url).then(res => res.text()).catch(() => null);
+        pageCache.set(url, promise);
+    }
 
-            document.title = doc.title;
-            window.scrollTo(0, 0);
-            const backToTop = document.getElementById('back-to-top');
-            if (backToTop) backToTop.classList.remove('visible');
+    promise.then(html => {
+        if (!html) { window.location.href = url; return; }
+        // let the fade-out breathe, but never slower than 260ms
+        const wait = Math.max(0, 260 - (performance.now() - swapStart));
+        setTimeout(() => swapPage(html, url), wait);
+    });
 
-            document.querySelectorAll('.nav-item').forEach(item => {
-                item.classList.toggle('active', item.href === url);
-            });
-            if (window.moveHighlight) {
-                const activeItem = document.querySelector('.nav-item.active');
-                window.moveHighlight(activeItem);
-                requestAnimationFrame(() => window.moveHighlight(activeItem));
+    function swapPage(html, url) {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+
+        doc.querySelectorAll('link[rel="stylesheet"]').forEach(newLink => {
+            const href = newLink.href;
+            const alreadyLoaded = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some(l => l.href === href);
+            if (!alreadyLoaded) {
+                const el = document.createElement('link');
+                el.rel = 'stylesheet';
+                el.href = href;
+                document.head.appendChild(el);
             }
-
-            history.pushState({}, '', url);
-
-            const isPlaylist = url.includes('playlist.html');
-            if (isPlaylist) {
-                if (window.resetPlaylistInit) window.resetPlaylistInit();
-            } else {
-                if (window.resetMainInit) window.resetMainInit();
-            }
-
-            const scriptsToLoad = [];
-            doc.querySelectorAll('script[src]').forEach(oldScript => {
-                const src = oldScript.src;
-                const alreadyLoaded = Array.from(document.querySelectorAll('script[src]')).some(s => s.src === src);
-                if (!alreadyLoaded) {
-                    scriptsToLoad.push(new Promise(resolve => {
-                        const el = document.createElement('script');
-                        el.src = src;
-                        el.onload = resolve;
-                        el.onerror = resolve;
-                        document.body.appendChild(el);
-                    }));
-                }
-            });
-
-            Promise.all(scriptsToLoad).then(() => {
-                if (window.initGrid) window.initGrid();
-                if (isPlaylist) {
-                    hideMiniPlayer();
-                    if (window.initPlaylist) window.initPlaylist();
-                } else {
-                    if (globalAudio.src) showMiniPlayer();
-                    if (window.initMain) window.initMain();
-                }
-            });
-        })
-        .catch(() => {
-            window.location.href = url;
         });
+
+        const newMain = doc.querySelector('main');
+        const mainNow = document.querySelector('main');
+        if (newMain && mainNow) {
+            mainNow.replaceWith(newMain);
+            requestAnimationFrame(() => requestAnimationFrame(() => newMain.classList.add('page-in')));
+        }
+
+        document.title = doc.title;
+        window.scrollTo(0, 0);
+        const backToTop = document.getElementById('back-to-top');
+        if (backToTop) backToTop.classList.remove('visible');
+
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.toggle('active', item.href === url);
+        });
+        if (window.moveHighlight) {
+            const activeItem = document.querySelector('.nav-item.active');
+            window.moveHighlight(activeItem);
+            requestAnimationFrame(() => window.moveHighlight(activeItem));
+        }
+
+        history.pushState({}, '', url);
+
+        const isPlaylist = url.includes('playlist.html');
+        if (isPlaylist) {
+            if (window.resetPlaylistInit) window.resetPlaylistInit();
+        } else {
+            if (window.resetMainInit) window.resetMainInit();
+        }
+
+        const scriptsToLoad = [];
+        doc.querySelectorAll('script[src]').forEach(oldScript => {
+            const src = oldScript.src;
+            const alreadyLoaded = Array.from(document.querySelectorAll('script[src]')).some(s => s.src === src);
+            if (!alreadyLoaded) {
+                scriptsToLoad.push(new Promise(resolve => {
+                    const el = document.createElement('script');
+                    el.src = src;
+                    el.onload = resolve;
+                    el.onerror = resolve;
+                    document.body.appendChild(el);
+                }));
+            }
+        });
+
+        Promise.all(scriptsToLoad).then(() => {
+            if (window.initGrid) window.initGrid();
+            if (isPlaylist) {
+                hideMiniPlayer();
+                if (window.initPlaylist) window.initPlaylist();
+            } else {
+                if (globalAudio.src) showMiniPlayer();
+                if (window.initMain) window.initMain();
+            }
+        });
+    }
 });
 
 window.addEventListener('popstate', () => window.location.reload());

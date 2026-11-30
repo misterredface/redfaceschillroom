@@ -27,13 +27,21 @@
     }
     var CELL_SIZE = 10;
     var PAD = 40;
-    var REPEL_RADIUS = 80;
+    var REPEL_RADIUS = 90;
     function setupGrid(containerEl, triggerEl, defaultMinOpacity) {
         var cvs = containerEl.querySelector("canvas");
         if (!cvs) return;
         var style = getComputedStyle(containerEl);
         var c1 = style.getPropertyValue('--grid-c1').trim() || "#b23a3a";
         var c2 = style.getPropertyValue('--grid-c2').trim() || "#1a0707";
+        // every surface gets its own wave character so nothing feels copy-pasted
+        var rndA = Math.random() * Math.PI * 2;
+        var rndB = Math.random() * Math.PI * 2;
+        var waveSpeed1 = 0.9 + Math.random() * 0.7;
+        var waveSpeed2 = 0.6 + Math.random() * 0.6;
+        var w1Angle = rndA, w2Angle = rndB;
+        var w1x = Math.cos(w1Angle), w1y = Math.sin(w1Angle);
+        var w2x = Math.cos(w2Angle), w2y = Math.sin(w2Angle);
         var isVisible = false;
         var fadeToOpacity = (defaultMinOpacity !== undefined) ? defaultMinOpacity : 0;
         var ctx = null;
@@ -47,6 +55,7 @@
         var initialized = false;
         var BASE_W = 220, BASE_H = 64;
         var target = triggerEl || containerEl;
+        var ripples = [];
         function buildGrid(w, h) {
             var totalW = w + PAD * 2;
             var totalH = h + PAD * 2;
@@ -61,7 +70,8 @@
                     row.push({
                         bx: -PAD + cW * li,
                         by: -PAD + cH * pi,
-                        wx: 0, wy: 0, cx: 0, cy: 0
+                        wx: 0, wy: 0, cx: 0, cy: 0,
+                        e: 0
                     });
                 }
                 points.push(row);
@@ -73,69 +83,124 @@
             mSpeed = Math.max(0, Math.min(60, mSpeed));
             smX += (mouseX - smX) * 0.1;
             smY += (mouseY - smY) * 0.1;
+            // expire old ripples
+            for (var ri = ripples.length - 1; ri >= 0; ri--) {
+                if (ts - ripples[ri].t0 > 2.2) ripples.splice(ri, 1);
+            }
             for (var li = 0; li <= COLS; li++) {
                 for (var pi = 0; pi <= ROWS; pi++) {
                     var pt = points[li][pi];
-                    var move = perlin(pt.bx * 0.03 + ts * 0.5, pt.by * 0.03 + ts * 0.4);
-                    pt.wx = move * 14;
-                    pt.wy = perlin(pt.bx * 0.03 + 7.3, pt.by * 0.03 + ts * 0.4) * 14;
-                    var pdx = pt.bx - smX, pdy = pt.by - smY;
+                    var bx = pt.bx, by = pt.by;
+                    // layer 1: ambient perlin flow
+                    var flow = perlin(bx * 0.03 + ts * 0.5, by * 0.03 + ts * 0.4) * 9;
+                    // layer 2: slow, large breathing swell
+                    var swell = perlin(bx * 0.011 - ts * 0.22 + rndA, by * 0.011 + ts * 0.17) * 11;
+                    // layer 3 + 4: two traveling diagonal waves
+                    var w1 = Math.sin((bx * w1x + by * w1y) * 0.045 + ts * waveSpeed1) * 4.5;
+                    var w2 = Math.sin((bx * w2x + by * w2y) * 0.028 - ts * waveSpeed2 + rndB) * 6;
+                    var dx = flow + swell * w1x + w1 * w1x + w2 * w2x;
+                    var dy = perlin(bx * 0.03 + 7.3, by * 0.03 + ts * 0.4) * 9
+                        + swell * w1y + w1 * w1y + w2 * w2y;
+                    // layer 5: click ripples
+                    for (var r = 0; r < ripples.length; r++) {
+                        var rp = ripples[r];
+                        var age = ts - rp.t0;
+                        var rdx = bx - rp.x, rdy = by - rp.y;
+                        var rd = Math.sqrt(rdx * rdx + rdy * rdy);
+                        var front = age * 160;
+                        var band = Math.exp(-((rd - front) * (rd - front)) / 2600);
+                        var decay = Math.exp(-age * 1.6);
+                        var push = Math.sin((rd - front) * 0.05) * band * decay * 22;
+                        if (rd > 0.5) { dx += (rdx / rd) * push; dy += (rdy / rd) * push; }
+                    }
+                    pt.wx = dx; pt.wy = dy;
+                    // mouse repulsion
+                    var pdx = bx - smX, pdy = by - smY;
                     var dist = Math.sqrt(pdx * pdx + pdy * pdy);
                     if (dist < REPEL_RADIUS && dist > 0.5) {
                         var s = 1 - dist / REPEL_RADIUS;
-                        pt.cx += (pdx > 0 ? 1 : -1) * s * mSpeed * 0.01;
-                        pt.cy += (pdy > 0 ? 1 : -1) * s * mSpeed * 0.01;
+                        pt.cx += (pdx > 0 ? 1 : -1) * s * mSpeed * 0.012;
+                        pt.cy += (pdy > 0 ? 1 : -1) * s * mSpeed * 0.012;
                     }
                     pt.cx *= 0.925;
                     pt.cy *= 0.925;
+                    var mag = Math.sqrt(dx * dx + dy * dy);
+                    pt.e += (Math.min(1, mag / 20) - pt.e) * 0.2;
                 }
             }
         }
+        function mixColor(cA, cB, t) {
+            // cA/cB as [r,g,b] ints
+            var r = Math.round(cA[0] + (cB[0] - cA[0]) * t);
+            var g = Math.round(cA[1] + (cB[1] - cA[1]) * t);
+            var b = Math.round(cA[2] + (cB[2] - cA[2]) * t);
+            return 'rgba(' + r + ',' + g + ',' + b + ',';
+        }
+        function toRGB(hex) {
+            var h = (hex || '').replace('#', '');
+            if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+            if (h.length !== 6) return [178, 58, 58];
+            return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+        }
         function draw(cw, ch) {
             ctx.clearRect(0, 0, cw, ch);
-            ctx.lineWidth = 0.9;
-            let dynamicC1 = containerEl.style.getPropertyValue('--grid-c1').trim() || c1;
-            let dynamicC2 = containerEl.style.getPropertyValue('--grid-c2').trim() || c2;
+            var dynamicC1 = containerEl.style.getPropertyValue('--grid-c1').trim() || c1;
+            var dynamicC2 = containerEl.style.getPropertyValue('--grid-c2').trim() || c2;
+            var rgb1 = toRGB(dynamicC1), rgb2 = toRGB(dynamicC2);
             ctx.shadowColor = dynamicC1;
-            ctx.shadowBlur = 4;
-            function getColor(m) {
-                if (m > 4) return dynamicC1;
-                return dynamicC2;
+            function lineColor(energy, alpha) {
+                return mixColor(rgb2, rgb1, energy) + alpha + ')';
             }
-            for (var r = 0; r <= ROWS; r++) {
+            var r, c;
+            // horizontal lines
+            for (r = 0; r <= ROWS; r++) {
+                var eH = 0;
+                for (c = 0; c <= COLS; c++) eH += points[c][r].e;
+                eH /= (COLS + 1);
                 ctx.beginPath();
-                var m = 0;
-                for (var c = 0; c <= COLS; c++) {
-                    var px = points[c][r].wx, py = points[c][r].wy;
-                    m += Math.sqrt(px * px + py * py);
-                }
-                m /= (COLS + 1);
-                ctx.strokeStyle = getColor(m);
+                ctx.lineWidth = 0.7 + eH * 1.1;
+                ctx.shadowBlur = 2 + eH * 9;
+                ctx.strokeStyle = lineColor(eH, (0.35 + eH * 0.6).toFixed(3));
                 var f = points[0][r];
                 ctx.moveTo(f.bx + f.wx + f.cx, f.by + f.wy + f.cy);
-                for (var c = 1; c <= COLS; c++) {
+                for (c = 1; c <= COLS; c++) {
                     var p = points[c][r];
                     ctx.lineTo(p.bx + p.wx + p.cx, p.by + p.wy + p.cy);
                 }
                 ctx.stroke();
             }
-            for (var c = 0; c <= COLS; c++) {
+            // vertical lines
+            for (c = 0; c <= COLS; c++) {
+                var eV = 0;
+                for (r = 0; r <= ROWS; r++) eV += points[c][r].e;
+                eV /= (ROWS + 1);
                 ctx.beginPath();
-                var m = 0;
-                for (var r = 0; r <= ROWS; r++) {
-                    var px = points[c][r].wx, py = points[c][r].wy;
-                    m += Math.sqrt(px * px + py * py);
-                }
-                m /= (ROWS + 1);
-                ctx.strokeStyle = getColor(m);
-                var f = points[c][0];
-                ctx.moveTo(f.bx + f.wx + f.cx, f.by + f.wy + f.cy);
-                for (var r = 1; r <= ROWS; r++) {
-                    var p = points[c][r];
-                    ctx.lineTo(p.bx + p.wx + p.cx, p.by + p.wy + p.cy);
+                ctx.lineWidth = 0.7 + eV * 1.1;
+                ctx.shadowBlur = 2 + eV * 9;
+                ctx.strokeStyle = lineColor(eV, (0.35 + eV * 0.6).toFixed(3));
+                var f2 = points[c][0];
+                ctx.moveTo(f2.bx + f2.wx + f2.cx, f2.by + f2.wy + f2.cy);
+                for (r = 1; r <= ROWS; r++) {
+                    var p2 = points[c][r];
+                    ctx.lineTo(p2.bx + p2.wx + p2.cx, p2.by + p2.wy + p2.cy);
                 }
                 ctx.stroke();
             }
+            // glowing nodes where the waves intersect with high energy
+            ctx.shadowBlur = 6;
+            for (c = 0; c <= COLS; c++) {
+                for (r = 0; r <= ROWS; r++) {
+                    var pt = points[c][r];
+                    if (pt.e > 0.62) {
+                        var a = ((pt.e - 0.62) / 0.38) * 0.85;
+                        ctx.fillStyle = lineColor(1, a.toFixed(3));
+                        ctx.beginPath();
+                        ctx.arc(pt.bx + pt.wx + pt.cx, pt.by + pt.wy + pt.cy, 1 + pt.e * 1.8, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+            ctx.shadowBlur = 0;
         }
         function tick(ts) {
             if (containerEl.clientWidth > 0 &&
@@ -193,12 +258,23 @@
             mouseX = e.clientX - rect.left;
             mouseY = e.clientY - rect.top;
         }
+        function onPointerDown(e) {
+            var rect = containerEl.getBoundingClientRect();
+            ripples.push({ x: e.clientX - rect.left, y: e.clientY - rect.top, t0: elapsedSecs });
+            if (ripples.length > 4) ripples.shift();
+            targetAlpha = 1;
+            if (!animId && isVisible) {
+                prevTs = performance.now();
+                animId = requestAnimationFrame(tick);
+            }
+        }
         function deactivate() {
             targetAlpha = fadeToOpacity;
         }
         target.addEventListener("pointerenter", activate);
         target.addEventListener("pointermove", onPointerMove);
         target.addEventListener("pointerleave", deactivate);
+        target.addEventListener("pointerdown", onPointerDown);
         target.addEventListener("focus", activate);
         target.addEventListener("blur", deactivate);
         const observer = new IntersectionObserver((entries) => {
@@ -224,18 +300,23 @@
     function init() {
         var buttons = document.querySelectorAll(".grid-button");
         for (var i = 0; i < buttons.length; i++) {
+            if (buttons[i].dataset.gridBound) continue;
+            buttons[i].dataset.gridBound = "1";
             var opacity = parseFloat(buttons[i].getAttribute('data-opacity')) || 0;
             setupGrid(buttons[i], null, opacity);
         }
 
         var navBar = document.querySelector(".nav-bar");
         var highlight = document.querySelector(".nav-highlight");
-        if (navBar && highlight) {
+        if (navBar && highlight && !highlight.dataset.gridBound) {
+            highlight.dataset.gridBound = "1";
             setupGrid(highlight, navBar, 0.3);
         }
 
         var boxes = document.querySelectorAll(".grid-box, .grid-text-bg");
         for (var j = 0; j < boxes.length; j++) {
+            if (boxes[j].dataset.gridBound) continue;
+            boxes[j].dataset.gridBound = "1";
             var boxOpacity = parseFloat(boxes[j].getAttribute('data-opacity')) || 0;
             setupGrid(boxes[j], null, boxOpacity);
         }

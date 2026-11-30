@@ -1,19 +1,53 @@
 .playlist-container {
-    max-width: 1300px;
+    max-width: 1450px;
 }
 
 .playlist-layout {
     display: grid;
-    grid-template-columns: 420px 1fr;
-    gap: 32px;
-    height: 750px;
+    grid-template-columns: 480px 1fr;
+    gap: 36px;
+    height: 840px;
     margin-top: 20px;
     transition: all 0.4s ease;
 }
 
 .playlist-layout.compact {
-    grid-template-columns: 320px 1fr;
-    height: 600px;
+    grid-template-columns: 340px 1fr;
+    height: 640px;
+}
+
+/* compact mode also compacts the song items */
+.playlist-layout.compact .list-header {
+    padding: 10px 12px;
+}
+
+.playlist-layout.compact #song-list {
+    padding: 8px;
+}
+
+.playlist-layout.compact .song-item {
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 8px;
+}
+
+.playlist-layout.compact .song-cover {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+}
+
+.playlist-layout.compact .song-artist {
+    display: none;
+}
+
+.playlist-layout.compact .song-name {
+    font-size: 13px;
+}
+
+.playlist-layout.compact .song-eq {
+    width: 12px;
+    height: 12px;
 }
 
 .playlist-layout.compact .album-art-container {
@@ -29,7 +63,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    padding: 24px;
+    padding: 28px;
     height: 100%;
     border-radius: 16px;
     overflow: hidden;
@@ -88,22 +122,33 @@
 }
 
 .track-info {
-    margin-top: 20px;
+    margin-top: 24px;
     text-align: center;
 }
 
 .track-info h3 {
-    font-size: 20px;
+    font-size: 24px;
     color: var(--text);
-    margin-bottom: 4px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    display: inline-block;
+    max-width: 100%;
+    background: var(--chip-bg);
+    padding: 4px 16px;
+    border-radius: 8px;
+    backdrop-filter: blur(6px);
 }
 
 .track-info p {
-    font-size: 14px;
+    font-size: 15px;
     color: var(--red-glow);
+    display: inline-block;
+    background: var(--chip-bg-soft);
+    padding: 2px 14px;
+    border-radius: 8px;
+    margin-top: 8px;
+    backdrop-filter: blur(6px);
 }
 
 .player-controls {
@@ -117,8 +162,8 @@
 }
 
 .play-btn {
-    width: 50px;
-    height: 50px;
+    width: 58px;
+    height: 58px;
     border-radius: 50%;
     background: var(--red-dark);
     border: 1px solid var(--red-accent);
@@ -127,8 +172,8 @@
 }
 
 .play-btn svg {
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
 }
 
 .play-btn:hover {
@@ -145,7 +190,7 @@
 }
 
 #volume-slider {
-    width: 80px;
+    width: 120px;
     accent-color: var(--red-accent);
     cursor: pointer;
 }
@@ -256,7 +301,7 @@
 }
 
 .song-item.active {
-    background: rgba(178, 58, 58, 0.15);
+    background: var(--accent-tint);
     border: 1px solid var(--border-warm);
 }
 
@@ -440,10 +485,10 @@
     }
 
     .player-card {
-        height: 550px;
+        height: 620px;
     }
 
     .song-list-container {
-        height: 500px;
+        height: 540px;
     }
 }
