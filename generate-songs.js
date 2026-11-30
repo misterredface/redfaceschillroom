@@ -1,30 +1,53 @@
+// generate-songs.js
 const fs = require('fs');
 const path = require('path');
+const mm = require('music-metadata');
 
 const songsDir = path.join(__dirname, 'songs');
+const coversDir = path.join(__dirname, 'covers');
 const outputFile = path.join(__dirname, 'songs.json');
-const validExtensions = ['.mp3', '.wav', '.m4a', '.ogg'];
+const validExt = ['.mp3', '.m4a', '.ogg', '.wav', '.flac'];
 
-console.log('Scanning songs directory...');
+if (!fs.existsSync(coversDir)) fs.mkdirSync(coversDir);
 
-fs.readdir(songsDir, (err, files) => {
-    if (err) {
-        console.error('❌ Error reading songs directory:', err.message);
-        console.log('Make sure you have a folder named "songs" in the same directory as this script.');
-        process.exit(1);
+async function generate() {
+    const files = fs.readdirSync(songsDir).filter(f => validExt.includes(path.extname(f).toLowerCase()));
+    const songs = [];
+
+    for (const file of files) {
+        const entry = {
+            file: `songs/${encodeURIComponent(file)}`,
+            title: path.parse(file).name,
+            artist: 'Unknown Artist',
+            album: '',
+            cover: ''
+        };
+
+        try {
+            const parsed = await mm.parseFile(path.join(songsDir, file));
+            entry.title = parsed.common.title || entry.title;
+            entry.artist = parsed.common.artist || entry.artist;
+            entry.album = parsed.common.album || '';
+
+            // Extract cover art to covers/ folder
+            if (parsed.common.picture && parsed.common.picture.length > 0) {
+                const pic = parsed.common.picture[0];
+                const ext = pic.format.includes('png') ? 'png' : 'jpg';
+                const coverName = path.parse(file).name + '.' + ext;
+                fs.writeFileSync(path.join(coversDir, coverName), pic.data);
+                entry.cover = `covers/${encodeURIComponent(coverName)}`;
+            }
+        } catch (e) {
+            console.log(`⚠️ No tags in ${file}, using filename.`);
+        }
+
+        songs.push(entry);
+        console.log(`🎵 ${entry.artist} - ${entry.title}`);
     }
 
-    const audioFiles = files.filter(file => {
-        const ext = path.extname(file).toLowerCase();
-        return validExtensions.includes(ext);
-    });
+    songs.sort((a, b) => a.title.localeCompare(b.title));
+    fs.writeFileSync(outputFile, JSON.stringify(songs, null, 2));
+    console.log(`\n✅ songs.json generated with ${songs.length} songs.`);
+}
 
-    if (audioFiles.length === 0) {
-        console.log('⚠️ No audio files found in the "songs" folder.');
-        return;
-    }
-
-    fs.writeFileSync(outputFile, JSON.stringify(audioFiles, null, 2));
-    console.log(`✅ Successfully generated ${outputFile} with ${audioFiles.length} songs.`);
-    console.log('You can now commit songs.json to your repository and disable Directory Listing on your server!');
-});
+generate();

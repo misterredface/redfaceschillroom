@@ -1,42 +1,282 @@
 [
-  "01 Animal Collective - In The Flowers.mp3",
-  "01 Beach House - Levitation.mp3",
-  "01 Mazzy Star - Fade Into You.mp3",
-  "01 Tame Impala - Beverly Laurel.mp3",
-  "07 Sorority Noise - Blonde Hair, Black Lungs.mp3",
-  "08 Tame Impala - Expectation.mp3",
-  "09 Tame Impala - Disciples.mp3",
-  "11b3be4b_4205_4fe8_9881_28e50fbcb7adStuck_In_My_Dreams_140_aud.m4a",
-  "12 Have a Nice Life - I Don t Love.mp3",
-  "Cameron Winter - Drinking Age.mp3",
-  "Current Joys - You Broke My Heart.mp3",
-  "e7123d32_5e93_40a2_b16d_9d6e9cfced2bNovacane_140_audio_only_me.m4a",
-  "eab8cc3e_9a10_4ff5_a7f5_704144f43307Killing_Me_140_audio_only_.m4a",
-  "f486cfd2_8417_4479_a657_879b6abc816cI_Know_140_audio_only_medi.m4a",
-  "Feeling You   Bruxely!.m4a",
-  "Horse Jumper of Love - Snow Angel.mp3",
-  "Hotel Ugly - Goose Neck.mp3",
-  "Hotel Ugly - Grandmother.mp3",
-  "Hotel Ugly - Is there free breakfast here.mp3",
-  "Hotel Ugly - Mikey and the Frogs.mp3",
-  "Hotel Ugly - Piggypink.mp3",
-  "Hotel Ugly - Stevie Doesn t Wonder.mp3",
-  "Hotel Ugly - Yes, yes it is.mp3",
-  "kensuke ushio - in the pool.mp3",
-  "Magdalena Bay - Star Eyes.mp3",
-  "Mareux - Glass (feat. King Woman).mp3",
-  "Rivière.m4a",
-  "s0rrow - not enough.mp3",
-  "s0rrow - say goodbye.mp3",
-  "Siggerr - Moon.mp3",
-  "Sleepwalk - Jan 22.mp3",
-  "Summer 2000 - Blood Moon Waning.mp3",
-  "Surf Curse - Forever Dumb.mp3",
-  "Tame Impala - Tomorrow s Dust.mp3",
-  "Tell Me How You Feel   Bruxely!.m4a",
-  "The Golden Wedding of Sorrow   Death In June.m4a",
-  "The Green Kingdom - Untitled 4.mp3",
-  "The Next Life   Sophie Woodhouse.m4a",
-  "Tigers Jaw - Waltz.mp3",
-  "Your Arms Are My Cocoon - death of a rabbit.mp3"
+  {
+    "file": "songs/01%20Tame%20Impala%20-%20Beverly%20Laurel.mp3",
+    "title": "Beverly Laurel",
+    "artist": "Tame Impala",
+    "album": "Lonerism B-Sides & Remixes",
+    "cover": "covers/01%20Tame%20Impala%20-%20Beverly%20Laurel.jpg"
+  },
+  {
+    "file": "songs/07%20Sorority%20Noise%20-%20Blonde%20Hair%2C%20Black%20Lungs.mp3",
+    "title": "Blonde Hair, Black Lungs",
+    "artist": "Sorority Noise",
+    "album": "Forgettable",
+    "cover": "covers/07%20Sorority%20Noise%20-%20Blonde%20Hair%2C%20Black%20Lungs.jpg"
+  },
+  {
+    "file": "songs/Summer%202000%20-%20Blood%20Moon%20Waning.mp3",
+    "title": "Blood Moon Waning",
+    "artist": "Summer 2000",
+    "album": "Ellie Kemper",
+    "cover": "covers/Summer%202000%20-%20Blood%20Moon%20Waning.jpg"
+  },
+  {
+    "file": "songs/Your%20Arms%20Are%20My%20Cocoon%20-%20death%20of%20a%20rabbit.mp3",
+    "title": "death of a rabbit",
+    "artist": "Your Arms Are My Cocoon",
+    "album": "death of a rabbit",
+    "cover": "covers/Your%20Arms%20Are%20My%20Cocoon%20-%20death%20of%20a%20rabbit.jpg"
+  },
+  {
+    "file": "songs/09%20Tame%20Impala%20-%20Disciples.mp3",
+    "title": "Disciples",
+    "artist": "Tame Impala",
+    "album": "Currents",
+    "cover": "covers/09%20Tame%20Impala%20-%20Disciples.jpg"
+  },
+  {
+    "file": "songs/Cameron%20Winter%20-%20Drinking%20Age.mp3",
+    "title": "Drinking Age",
+    "artist": "Cameron Winter",
+    "album": "Heavy Metal",
+    "cover": "covers/Cameron%20Winter%20-%20Drinking%20Age.jpg"
+  },
+  {
+    "file": "songs/08%20Tame%20Impala%20-%20Expectation.mp3",
+    "title": "Expectation",
+    "artist": "Tame Impala",
+    "album": "InnerSpeaker",
+    "cover": "covers/08%20Tame%20Impala%20-%20Expectation.jpg"
+  },
+  {
+    "file": "songs/01%20Mazzy%20Star%20-%20Fade%20Into%20You.mp3",
+    "title": "Fade Into You",
+    "artist": "Mazzy Star",
+    "album": "So Tonight That I Might See",
+    "cover": "covers/01%20Mazzy%20Star%20-%20Fade%20Into%20You.jpg"
+  },
+  {
+    "file": "songs/Feeling%20You%20%20%20Bruxely!.m4a",
+    "title": "Feeling You",
+    "artist": "Bruxely!",
+    "album": "Feeling You",
+    "cover": ""
+  },
+  {
+    "file": "songs/Surf%20Curse%20-%20Forever%20Dumb.mp3",
+    "title": "Forever Dumb",
+    "artist": "Surf Curse",
+    "album": "Sad Boys",
+    "cover": "covers/Surf%20Curse%20-%20Forever%20Dumb.jpg"
+  },
+  {
+    "file": "songs/Mareux%20-%20Glass%20(feat.%20King%20Woman).mp3",
+    "title": "Glass (feat. King Woman)",
+    "artist": "Mareux",
+    "album": "Glass (feat. King Woman)",
+    "cover": "covers/Mareux%20-%20Glass%20(feat.%20King%20Woman).jpg"
+  },
+  {
+    "file": "songs/Hotel%20Ugly%20-%20Goose%20Neck.mp3",
+    "title": "Goose Neck",
+    "artist": "Hotel Ugly",
+    "album": "Goose Neck",
+    "cover": "covers/Hotel%20Ugly%20-%20Goose%20Neck.jpg"
+  },
+  {
+    "file": "songs/Hotel%20Ugly%20-%20Grandmother.mp3",
+    "title": "Grandmother",
+    "artist": "Hotel Ugly",
+    "album": "Grandmother",
+    "cover": "covers/Hotel%20Ugly%20-%20Grandmother.jpg"
+  },
+  {
+    "file": "songs/12%20Have%20a%20Nice%20Life%20-%20I%20Don%20t%20Love.mp3",
+    "title": "I Don't Love",
+    "artist": "Have a Nice Life",
+    "album": "Deathconsciousness",
+    "cover": "covers/12%20Have%20a%20Nice%20Life%20-%20I%20Don%20t%20Love.jpg"
+  },
+  {
+    "file": "songs/f486cfd2_8417_4479_a657_879b6abc816cI_Know_140_audio_only_medi.m4a",
+    "title": "I Know",
+    "artist": "Bruxely!",
+    "album": "I Know",
+    "cover": ""
+  },
+  {
+    "file": "songs/01%20Animal%20Collective%20-%20In%20The%20Flowers.mp3",
+    "title": "In The Flowers",
+    "artist": "Animal Collective",
+    "album": "Merriweather Post Pavilion",
+    "cover": "covers/01%20Animal%20Collective%20-%20In%20The%20Flowers.jpg"
+  },
+  {
+    "file": "songs/kensuke%20ushio%20-%20in%20the%20pool.mp3",
+    "title": "in the pool",
+    "artist": "kensuke ushio",
+    "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
+    "cover": "covers/kensuke%20ushio%20-%20in%20the%20pool.jpg"
+  },
+  {
+    "file": "songs/Hotel%20Ugly%20-%20Is%20there%20free%20breakfast%20here.mp3",
+    "title": "Is there free breakfast here?",
+    "artist": "Hotel Ugly",
+    "album": "Ugly Duck",
+    "cover": "covers/Hotel%20Ugly%20-%20Is%20there%20free%20breakfast%20here.jpg"
+  },
+  {
+    "file": "songs/Sleepwalk%20-%20Jan%2022.mp3",
+    "title": "Jan 22",
+    "artist": "Sleepwalk",
+    "album": "Jan 22",
+    "cover": "covers/Sleepwalk%20-%20Jan%2022.jpg"
+  },
+  {
+    "file": "songs/eab8cc3e_9a10_4ff5_a7f5_704144f43307Killing_Me_140_audio_only_.m4a",
+    "title": "Killing Me",
+    "artist": "Bruxely!",
+    "album": "HATE",
+    "cover": ""
+  },
+  {
+    "file": "songs/01%20Beach%20House%20-%20Levitation.mp3",
+    "title": "Levitation",
+    "artist": "Beach House",
+    "album": "Depression Cherry",
+    "cover": "covers/01%20Beach%20House%20-%20Levitation.jpg"
+  },
+  {
+    "file": "songs/Hotel%20Ugly%20-%20Mikey%20and%20the%20Frogs.mp3",
+    "title": "Mikey and the Frogs",
+    "artist": "Hotel Ugly",
+    "album": "Mikey and the Frogs",
+    "cover": "covers/Hotel%20Ugly%20-%20Mikey%20and%20the%20Frogs.jpg"
+  },
+  {
+    "file": "songs/Siggerr%20-%20Moon.mp3",
+    "title": "Moon",
+    "artist": "Siggerr",
+    "album": "Moon",
+    "cover": "covers/Siggerr%20-%20Moon.jpg"
+  },
+  {
+    "file": "songs/s0rrow%20-%20not%20enough.mp3",
+    "title": "not enough",
+    "artist": "s0rrow",
+    "album": "not enough",
+    "cover": "covers/s0rrow%20-%20not%20enough.jpg"
+  },
+  {
+    "file": "songs/e7123d32_5e93_40a2_b16d_9d6e9cfced2bNovacane_140_audio_only_me.m4a",
+    "title": "Novacane",
+    "artist": "Bruxely!",
+    "album": "Novacane",
+    "cover": ""
+  },
+  {
+    "file": "songs/Hotel%20Ugly%20-%20Piggypink.mp3",
+    "title": "Piggypink",
+    "artist": "Hotel Ugly",
+    "album": "Piggypink",
+    "cover": "covers/Hotel%20Ugly%20-%20Piggypink.jpg"
+  },
+  {
+    "file": "songs/Rivi%C3%A8re.m4a",
+    "title": "Rivière",
+    "artist": "Deftones",
+    "album": "Saturday Night Wrist",
+    "cover": ""
+  },
+  {
+    "file": "songs/s0rrow%20-%20say%20goodbye.mp3",
+    "title": "say goodbye",
+    "artist": "s0rrow",
+    "album": "say goodbye",
+    "cover": "covers/s0rrow%20-%20say%20goodbye.jpg"
+  },
+  {
+    "file": "songs/Horse%20Jumper%20of%20Love%20-%20Snow%20Angel.mp3",
+    "title": "Snow Angel",
+    "artist": "Horse Jumper of Love",
+    "album": "Disaster Trick",
+    "cover": "covers/Horse%20Jumper%20of%20Love%20-%20Snow%20Angel.jpg"
+  },
+  {
+    "file": "songs/Magdalena%20Bay%20-%20Star%20Eyes.mp3",
+    "title": "Star Eyes",
+    "artist": "Magdalena Bay",
+    "album": "Second Sleep / Star Eyes",
+    "cover": "covers/Magdalena%20Bay%20-%20Star%20Eyes.jpg"
+  },
+  {
+    "file": "songs/Hotel%20Ugly%20-%20Stevie%20Doesn%20t%20Wonder.mp3",
+    "title": "Stevie Doesn't Wonder",
+    "artist": "Hotel Ugly",
+    "album": "Stevie Doesn't Wonder",
+    "cover": "covers/Hotel%20Ugly%20-%20Stevie%20Doesn%20t%20Wonder.jpg"
+  },
+  {
+    "file": "songs/11b3be4b_4205_4fe8_9881_28e50fbcb7adStuck_In_My_Dreams_140_aud.m4a",
+    "title": "Stuck In My Dreams",
+    "artist": "Bruxely!",
+    "album": "Unstable",
+    "cover": ""
+  },
+  {
+    "file": "songs/Tell%20Me%20How%20You%20Feel%20%20%20Bruxely!.m4a",
+    "title": "Tell Me How You Feel",
+    "artist": "Bruxely!",
+    "album": "Tell Me How You Feel",
+    "cover": ""
+  },
+  {
+    "file": "songs/The%20Golden%20Wedding%20of%20Sorrow%20%20%20Death%20In%20June.m4a",
+    "title": "The Golden Wedding of Sorrow",
+    "artist": "Death In June",
+    "album": "Something Is Coming",
+    "cover": ""
+  },
+  {
+    "file": "songs/The%20Next%20Life%20%20%20Sophie%20Woodhouse.m4a",
+    "title": "The Next Life",
+    "artist": "Sophie woodhouse",
+    "album": "The Next Life",
+    "cover": "covers/The%20Next%20Life%20%20%20Sophie%20Woodhouse.jpg"
+  },
+  {
+    "file": "songs/Tame%20Impala%20-%20Tomorrow%20s%20Dust.mp3",
+    "title": "Tomorrow's Dust",
+    "artist": "Tame Impala",
+    "album": "The Slow Rush",
+    "cover": "covers/Tame%20Impala%20-%20Tomorrow%20s%20Dust.jpg"
+  },
+  {
+    "file": "songs/The%20Green%20Kingdom%20-%20Untitled%204.mp3",
+    "title": "Untitled 4",
+    "artist": "The Green Kingdom",
+    "album": "Expanses",
+    "cover": "covers/The%20Green%20Kingdom%20-%20Untitled%204.jpg"
+  },
+  {
+    "file": "songs/Tigers%20Jaw%20-%20Waltz.mp3",
+    "title": "Waltz",
+    "artist": "Tigers Jaw",
+    "album": "Old Clothes",
+    "cover": "covers/Tigers%20Jaw%20-%20Waltz.jpg"
+  },
+  {
+    "file": "songs/Hotel%20Ugly%20-%20Yes%2C%20yes%20it%20is.mp3",
+    "title": "Yes, yes it is",
+    "artist": "Hotel Ugly",
+    "album": "Ugly Duck",
+    "cover": "covers/Hotel%20Ugly%20-%20Yes%2C%20yes%20it%20is.jpg"
+  },
+  {
+    "file": "songs/Current%20Joys%20-%20You%20Broke%20My%20Heart.mp3",
+    "title": "You Broke My Heart",
+    "artist": "Current Joys",
+    "album": "Wild Heart",
+    "cover": "covers/Current%20Joys%20-%20You%20Broke%20My%20Heart.jpg"
+  }
 ]

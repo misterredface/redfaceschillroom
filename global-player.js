@@ -210,6 +210,7 @@ document.addEventListener('click', (e) => {
                 const parser = new DOMParser();
                 const doc = parser.parseFromString(html, 'text/html');
 
+                // 1. Load missing CSS files
                 const newLinks = doc.querySelectorAll('link[rel="stylesheet"]');
                 newLinks.forEach(oldLink => {
                     const href = oldLink.href;
@@ -222,9 +223,11 @@ document.addEventListener('click', (e) => {
                     }
                 });
 
+                // 2. Swap Main Content
                 const newMain = doc.querySelector('main');
                 if (newMain) document.querySelector('main').replaceWith(newMain);
 
+                // 3. Update Active Nav Tab & Highlight
                 document.querySelectorAll('.nav-item').forEach(item => {
                     item.classList.toggle('active', item.href === url);
                 });
@@ -232,14 +235,17 @@ document.addEventListener('click', (e) => {
                     window.moveHighlight(document.querySelector('.nav-item.active'));
                 }
 
+                // 4. Update URL
                 history.pushState({}, '', url);
 
+                // 5. Reset init guards for SPA
                 if (url.includes('playlist.html')) {
                     if (window.resetMainInit) window.resetMainInit();
                 } else {
                     if (window.resetPlaylistInit) window.resetPlaylistInit();
                 }
 
+                // 6. Dynamically load page-specific scripts
                 const newScripts = doc.querySelectorAll('script[src]');
                 let scriptsToLoad = [];
 
@@ -257,6 +263,7 @@ document.addEventListener('click', (e) => {
                     }
                 });
 
+                // 7. Wait for scripts, then init UI
                 Promise.all(scriptsToLoad).then(() => {
                     if (window.initGrid) window.initGrid();
 
@@ -268,10 +275,70 @@ document.addEventListener('click', (e) => {
                         if (window.initMain) window.initMain();
                     }
                 });
+            })
+            // ── CRITICAL FIX: .catch() belongs here, at the end of the fetch chain ──
+            .catch(err => {
+                console.error('Router failed, falling back to normal navigation:', err);
+                window.location.href = url;
             });
-    }
-});
 
-window.addEventListener('popstate', () => {
-    window.location.reload();
-});
+
+
+        // ── Navigation Highlight Logic (Moved from HTML to fix GitHub Pages SPA bug) ──
+        function setupNavigation() {
+            const navBar = document.querySelector('.nav-bar');
+            const highlight = document.querySelector('.nav-highlight');
+            const navItems = document.querySelectorAll('.nav-item');
+
+            if (!navBar || !highlight) return;
+
+            function moveHighlight(element) {
+                if (!element) return;
+                const navRect = navBar.getBoundingClientRect();
+                const elRect = element.getBoundingClientRect();
+                const scrollOffset = navBar.scrollLeft;
+                highlight.style.width = `${elRect.width}px`;
+                highlight.style.transform = `translateX(${elRect.left - navRect.left + scrollOffset}px)`;
+            }
+
+            // Expose to window for the router
+            window.moveHighlight = moveHighlight;
+
+            navItems.forEach(item => {
+                item.addEventListener('pointerenter', () => moveHighlight(item));
+                item.addEventListener('click', (e) => moveHighlight(item));
+            });
+
+            navBar.addEventListener('pointerleave', () => {
+                const activeItem = document.querySelector('.nav-item.active');
+                moveHighlight(activeItem);
+            });
+
+            let scrollTimeout;
+            navBar.addEventListener('scroll', () => {
+                highlight.style.transition = 'none';
+                const currentItem = document.querySelector('.nav-item:hover') || document.querySelector('.nav-item.active');
+                if (currentItem) moveHighlight(currentItem);
+                clearTimeout(scrollTimeout);
+                scrollTimeout = setTimeout(() => {
+                    highlight.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                }, 100);
+            });
+
+            window.addEventListener('load', () => {
+                moveHighlight(document.querySelector('.nav-item.active'));
+            });
+        }
+
+        // Run navigation setup immediately
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', setupNavigation);
+        } else {
+            setupNavigation();
+        }
+
+
+        window.addEventListener('popstate', () => {
+            window.location.reload();
+        });
+
