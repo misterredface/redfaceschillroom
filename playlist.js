@@ -5,9 +5,7 @@ let isMuted = false;
 let previousVolume = 1;
 let isPlaylistInitialized = false;
 
-window.resetPlaylistInit = () => {
-    isPlaylistInitialized = false;
-};
+window.resetPlaylistInit = () => { isPlaylistInitialized = false; };
 
 function initPlaylist() {
     if (isPlaylistInitialized) return;
@@ -72,20 +70,21 @@ function runPlaylistInit() {
         });
     }
 
-    // ── FIX: Fetch songs.json instead of the songs/ folder ──
+    // ── FIX: Reads OBJECTS from songs.json. No .split() anywhere. ──
     async function loadAutomaticSongs() {
         try {
-            const response = await fetch('songs.json');
+            // Cache buster (?t=...) forces the browser to download the new JSON file
+            const response = await fetch('songs.json?t=' + new Date().getTime());
             if (!response.ok) throw new Error('songs.json not found');
 
             const audioFiles = await response.json();
 
             songListEl.innerHTML = '<li style="padding:20px;color:var(--text-muted);text-align:center;">Loading songs...</li>';
 
-            // Map the JSON objects directly to globalSongs
+            // Map the JSON objects directly. No string splitting.
             globalSongs = audioFiles.map(song => ({
-                title: song.title,
-                artist: song.artist,
+                title: song.title || 'Unknown Title',
+                artist: song.artist || 'Unknown Artist',
                 album: song.album || '',
                 cover: song.cover || defaultCover,
                 file: song.file
@@ -160,11 +159,7 @@ function runPlaylistInit() {
 
     window.nextSong = (isAutomatic = false) => {
         if (globalSongs.length === 0) return;
-        if (repeatMode === 2 && isAutomatic) {
-            globalAudio.currentTime = 0;
-            playSong();
-            return;
-        }
+        if (repeatMode === 2 && isAutomatic) { globalAudio.currentTime = 0; playSong(); return; }
         let nextIndex = currentSongIndex;
         if (shuffleMode === 1) {
             do { nextIndex = Math.floor(Math.random() * globalSongs.length); } while (globalSongs.length > 1 && nextIndex === currentSongIndex);
