@@ -1,11 +1,14 @@
 let filteredSongs = [];
 let isPlaylistInitialized = false;
 let playUiBound = false;
+let timelineAudioBound = false;
+let tl = null; // live timeline elements of the current playlist page
 
 window.resetPlaylistInit = () => {
     isPlaylistInitialized = false;
     window.onSongChange = null;
     window.onAudioLoadingChange = null;
+    tl = null;
 };
 
 function syncPlayUI() {
@@ -17,6 +20,90 @@ function syncPlayUI() {
     document.querySelectorAll('.song-item.active').forEach(el => {
         el.classList.toggle('playing', playing);
     });
+}
+
+/* ---------- timeline: song info + seekable progress + times ---------- */
+function formatTime(sec) {
+    if (!isFinite(sec) || sec <= 0) return '0:00';
+    sec = Math.floor(sec);
+    return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+}
+
+function bindTimelineEls() {
+    tl = {
+        infoBg: document.getElementById('timeline-info-bg'),
+        title: document.getElementById('timeline-title'),
+        artist: document.getElementById('timeline-artist'),
+        bar: document.getElementById('timeline-progress-container'),
+        fill: document.getElementById('timeline-progress-fill'),
+        cur: document.getElementById('timeline-current'),
+        total: document.getElementById('timeline-total')
+    };
+}
+
+function setTimelineLoading(loading) {
+    if (!tl) return;
+    if (tl.title) tl.title.classList.toggle('loading', loading);
+    if (tl.artist) tl.artist.classList.toggle('loading', loading);
+    if (tl.bar) tl.bar.classList.toggle('loading', loading);
+    if (tl.infoBg) tl.infoBg.classList.toggle('loading', loading);
+    const times = tl.infoBg ? tl.infoBg.querySelector('.timeline-times') : null;
+    if (times) times.classList.toggle('loading', loading);
+}
+
+function updateTimelineProgress() {
+    if (!tl || !tl.fill || !tl.fill.isConnected) return;
+    const d = globalAudio.duration;
+    const pct = (isFinite(d) && d > 0) ? Math.min(100, (globalAudio.currentTime / d) * 100) : 0;
+    tl.fill.style.width = pct.toFixed(2) + '%';
+    if (tl.cur) tl.cur.textContent = formatTime(globalAudio.currentTime);
+}
+
+function updateTimelineTotal() {
+    if (!tl || !tl.total || !tl.total.isConnected) return;
+    tl.total.textContent = formatTime(globalAudio.duration);
+    updateTimelineProgress();
+}
+
+// The audio events fire on the ONE shared <audio> element created in
+// global-player.js, so these listeners are attached exactly once no matter
+// how many times the playlist page is (re)entered via the SPA navigation.
+function bindTimelineAudio() {
+    if (timelineAudioBound) return;
+    timelineAudioBound = true;
+    globalAudio.addEventListener('loadedmetadata', updateTimelineTotal);
+    globalAudio.addEventListener('durationchange', updateTimelineTotal);
+    globalAudio.addEventListener('timeupdate', updateTimelineProgress);
+    globalAudio.addEventListener('emptied', () => {
+        if (tl && tl.fill && tl.fill.isConnected) tl.fill.style.width = '0%';
+    });
+}
+
+// click or drag on the progress bar to seek
+function bindTimelineSeek() {
+    if (!tl || !tl.bar) return;
+    let dragging = false;
+    const seekTo = e => {
+        const d = globalAudio.duration;
+        if (!isFinite(d) || d <= 0) return;
+        const rect = tl.bar.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        globalAudio.currentTime = ratio * d;
+        updateTimelineProgress();
+    };
+    tl.bar.addEventListener('pointerdown', e => {
+        dragging = true;
+        try { tl.bar.setPointerCapture(e.pointerId); } catch (err) { }
+        seekTo(e);
+    });
+    tl.bar.addEventListener('pointermove', e => { if (dragging) seekTo(e); });
+    const endDrag = e => {
+        if (!dragging) return;
+        dragging = false;
+        try { tl.bar.releasePointerCapture(e.pointerId); } catch (err) { }
+    };
+    tl.bar.addEventListener('pointerup', endDrag);
+    tl.bar.addEventListener('pointercancel', endDrag);
 }
 
 function initPlaylist() {
@@ -43,11 +130,12 @@ function runPlaylistInit() {
     const currentArtist = document.getElementById('current-artist');
     const currentCover = document.getElementById('current-cover');
     const playerCard = document.getElementById('player-card');
-    const statusTitle = document.getElementById('status-title');
-    const statusArtist = document.getElementById('status-artist');
-    const loadingBar = document.getElementById('song-loading-bar');
 
     const defaultCover = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%231c141c'/%3E%3Ctext x='150' y='155' font-family='Arial' font-size='28' fill='%237a6d68' text-anchor='middle'%3ENo Cover%3C/text%3E%3C/svg%3E";
+
+    bindTimelineEls();
+    bindTimelineAudio();
+    bindTimelineSeek();
 
     function getDominantColor(imgSrc) {
         return new Promise(resolve => {
@@ -75,9 +163,7 @@ function runPlaylistInit() {
     }
 
     function setStatusLoading(loading) {
-        if (statusTitle) statusTitle.classList.toggle('loading', loading);
-        if (statusArtist) statusArtist.classList.toggle('loading', loading);
-        if (loadingBar) loadingBar.classList.toggle('loading', loading);
+        setTimelineLoading(loading);
     }
 
     function highlightActive(song) {
@@ -98,8 +184,14 @@ function runPlaylistInit() {
         if (currentTitle) currentTitle.textContent = song.title;
         if (currentArtist) currentArtist.textContent = song.artist;
         if (currentCover) currentCover.src = song.cover || defaultCover;
-        if (statusTitle) statusTitle.textContent = song.title;
-        if (statusArtist) statusArtist.textContent = song.artist;
+        if (tl && tl.title && tl.title.isConnected) {
+            if (tl.title) tl.title.textContent = song.title;
+            if (tl.artist) tl.artist.textContent = song.artist;
+            // reset the readout until the metadata of the new track arrives
+            if (tl.fill) tl.fill.style.width = '0%';
+            if (tl.cur) tl.cur.textContent = '0:00';
+            if (tl.total) tl.total.textContent = '0:00';
+        }
         setStatusLoading(true);
         highlightActive(song);
         applyDominantColor(song.cover);
@@ -155,6 +247,11 @@ function runPlaylistInit() {
                 window.setCurrentSongIndex(idx);
                 window.onSongChange(globalSongs[idx]);
                 syncPlayUI();
+                // returning to the page via SPA: metadata may already be known
+                if (globalAudio.readyState >= 1 && isFinite(globalAudio.duration)) {
+                    updateTimelineTotal();
+                    setStatusLoading(false);
+                }
             }
         } else if (globalSongs.length > 0) {
             window.loadSong(0);
