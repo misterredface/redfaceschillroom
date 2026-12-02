@@ -1,0 +1,87 @@
+{
+  "socials": [
+    {
+      "id": "github",
+      "title": "GitHub",
+      "subtitle": "Code & experiments",
+      "description": "See what I'm building, fork my projects, and follow my progress as a developer.",
+      "icon": "github",
+      "customIcon": null,
+      "url": "https://github.com/misterredface",
+      "banner": null,
+      "size": "normal",
+      "appearance": {
+        "gridColor": "#8b5cf6",
+        "gridColor2": "#120b1e",
+        "accent": "#a78bfa",
+        "background": "",
+        "text": "",
+        "glow": "rgba(139, 92, 246, 0.35)"
+      },
+      "buttons": [
+        { "label": "Follow", "action": "link", "url": "https://github.com/misterredface", "icon": null, "primary": true },
+        { "label": "Copy URL", "action": "copy" }
+      ]
+    },
+    {
+      "id": "youtube",
+      "title": "YouTube",
+      "subtitle": "@your-channel",
+      "description": "Gaming videos, devlogs and whatever else I feel like making.",
+      "icon": "youtube",
+      "customIcon": null,
+      "url": "https://youtube.com/@your-channel",
+      "banner": null,
+      "size": "normal",
+      "appearance": {
+        "gridColor": "#b23a3a",
+        "gridColor2": "#1a0707",
+        "accent": "#e04a4a"
+      },
+      "buttons": [
+        { "label": "Subscribe", "action": "link", "url": "https://youtube.com/@your-channel", "primary": true },
+        { "label": "Copy URL", "action": "copy" }
+      ]
+    },
+    {
+      "id": "discord",
+      "title": "Discord",
+      "subtitle": "The Chill Room",
+      "description": "Join my community server — hang out, share projects and get notified when I post something new.",
+      "icon": "discord",
+      "customIcon": null,
+      "url": "https://discord.gg/your-invite",
+      "banner": null,
+      "size": "wide",
+      "appearance": {
+        "gridColor": "#5865F2",
+        "gridColor2": "#0b0d1e",
+        "accent": "#7983f5"
+      },
+      "buttons": [
+        { "label": "Join Server", "action": "link", "url": "https://discord.gg/your-invite", "primary": true },
+        { "label": "Copy Invite", "action": "copy", "url": "https://discord.gg/your-invite" }
+      ]
+    },
+    {
+      "id": "spotify",
+      "title": "Spotify",
+      "subtitle": "What I listen to",
+      "description": "Playlists I actually use — the same music you hear on the site.",
+      "icon": "spotify",
+      "customIcon": null,
+      "url": "https://open.spotify.com/",
+      "banner": null,
+      "size": "normal",
+      "appearance": {
+        "gridColor": "#1DB954",
+        "gridColor2": "#04170c",
+        "accent": "#33c96e"
+      },
+      "buttons": [
+        { "label": "Listen", "action": "link", "url": "https://open.spotify.com/", "primary": true },
+        { "label": "Copy URL", "action": "copy" }
+      ]
+    }
+  ]
+}

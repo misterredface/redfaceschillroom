@@ -7,8 +7,14 @@
     <title>mr.redface</title>
     <link rel="stylesheet" href="cursor.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="prefetch" href="playlist.html">
-    <link rel="prefetch" href="index.html">
+    <link rel="prefetch" href="playlist/">
+    <link rel="prefetch" href="socials/">
+    <script>
+        // Public stats / likes / analytics: set to your deployed Worker URL
+        // (e.g. 'https://redface-stats.your-name.workers.dev'). While empty,
+        // tracking stays off and the stats section shows a graceful fallback.
+        window.RF_ANALYTICS_ENDPOINT = '';
+    </script>
 </head>
 
 <body>
@@ -48,10 +54,10 @@
     <div class="nav-wrapper">
         <nav class="nav-bar">
             <div class="nav-highlight"><canvas></canvas></div>
-            <a href="index.html" class="nav-item active" data-link><span>Main</span></a>
+            <a href="./" class="nav-item active" data-link data-nav="main"><span>Main</span></a>
             <a href="#" class="nav-item"><span>Projects <small>(WIP)</small></span></a>
-            <a href="#" class="nav-item"><span>Socials <small>(WIP)</small></span></a>
-            <a href="playlist.html" class="nav-item" data-link><span>Playlist</span></a>
+            <a href="socials/" class="nav-item" data-link data-nav="socials"><span>Socials</span></a>
+            <a href="playlist/" class="nav-item" data-link data-nav="playlist"><span>Playlist</span></a>
             <a href="#" class="nav-item"><span>Tools <small>(WIP)</small></span></a>
             <a href="#" class="nav-item"><span>Portfolio <small>(WIP)</small></span></a>
         </nav>
@@ -68,7 +74,7 @@
                 <h2>Pages</h2>
             </div>
             <div class="pages-grid">
-                <a href="index.html" class="page-card" data-link>
+                <a href="./" class="page-card" data-link>
                     <svg class="page-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="8" r="4"></circle>
@@ -81,7 +87,7 @@
                     </div>
                     <span class="page-card-btn">You're here</span>
                 </a>
-                <a href="playlist.html" class="page-card" data-link>
+                <a href="playlist/" class="page-card" data-link>
                     <svg class="page-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M4 14v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v2z"></path>
@@ -95,6 +101,21 @@
                     </div>
                     <span class="page-card-btn">Open Playlist</span>
                 </a>
+                <a href="socials/" class="page-card" data-link>
+                    <svg class="page-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="8" r="3.5"></circle>
+                        <circle cx="17" cy="10" r="2.5"></circle>
+                        <path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"></path>
+                        <path d="M15.5 19.5c.3-2.3 1.9-3.5 4-3.5 1 0 1.9.3 2.5.8"></path>
+                    </svg>
+                    <div class="page-card-body">
+                        <h3>Socials</h3>
+                        <p>Every place you can find me online — community server, channels and profiles, all on one
+                            page with quick copy &amp; join buttons.</p>
+                    </div>
+                    <span class="page-card-btn">Find Me</span>
+                </a>
                 <div class="page-card page-card-wip">
                     <svg class="page-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -102,7 +123,7 @@
                     </svg>
                     <div class="page-card-body">
                         <h3>More Coming Soon</h3>
-                        <p>Projects, socials, tools and a portfolio are currently under construction. They will land
+                        <p>Projects, tools and a portfolio are currently under construction. They will land
                             here when they're ready.</p>
                     </div>
                     <span class="page-card-btn disabled">WIP</span>
@@ -395,10 +416,59 @@
                         class="personal-value">AI-assisted development</span></div>
             </div>
         </section>
+
+        <div class="divider"></div>
+
+        <section id="site-stats" class="section reveal">
+            <div class="section-header">
+                <span class="section-label">09. Chill Room</span>
+                <h2>Website Stats</h2>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card grid-box" style="--grid-c1: #b23a3a; --grid-c2: #1a0707;">
+                    <canvas></canvas>
+                    <div class="stat-body">
+                        <span class="stat-value" id="stat-visitors">&mdash;</span>
+                        <span class="stat-label">Total Visitors</span>
+                    </div>
+                </div>
+                <div class="stat-card grid-box" style="--grid-c1: #6a9a7c; --grid-c2: #163023;">
+                    <canvas></canvas>
+                    <div class="stat-body">
+                        <span class="stat-value" id="stat-views">&mdash;</span>
+                        <span class="stat-label">Page Views</span>
+                    </div>
+                </div>
+                <div class="stat-card grid-box" style="--grid-c1: #9999FF; --grid-c2: #1a1030;">
+                    <canvas></canvas>
+                    <div class="stat-body">
+                        <span class="stat-value" id="stat-likes">&mdash;</span>
+                        <span class="stat-label">Likes</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-like-card grid-box" style="--grid-c1: #b23a3a; --grid-c2: #1a0707;">
+                    <canvas></canvas>
+                    <div class="stat-body">
+                        <button id="like-btn" class="like-btn" type="button" aria-label="Like this website"
+                            title="Like this website">
+                            <svg class="heart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                                </path>
+                            </svg>
+                        </button>
+                        <span class="stat-label" id="like-label">Like this site</span>
+                    </div>
+                </div>
+            </div>
+            <p class="stats-note" id="stats-note">Live numbers appear here once the stats service is connected.</p>
+        </section>
     </main>
 
     <footer class="site-footer">
         <p>&copy; All rights reserved by <span class="text-red">mr.redface</span>.</p>
+        <button id="privacy-link" class="footer-privacy-link" type="button">Privacy</button>
     </footer>
 
     <button id="back-to-top" class="back-to-top" aria-label="Back to top">
@@ -414,16 +484,26 @@
     <div id="mini-player" class="mini-player">
         <img id="mini-cover" src="assets/image.png" alt="Cover">
         <div class="mini-info">
-            <span id="mini-title">Select a song</span>
-            <span id="mini-artist">-</span>
+            <div class="mini-meta">
+                <span id="mini-title">Select a song</span>
+                <span id="mini-artist">-</span>
+            </div>
+            <div class="mini-progress" id="mini-progress" role="slider" aria-label="Song progress" aria-valuemin="0"
+                aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                <div class="mini-progress-fill" id="mini-progress-fill"></div>
+            </div>
+            <div class="mini-times">
+                <span id="mini-time-current">0:00</span>
+                <span id="mini-time-total">0:00</span>
+            </div>
         </div>
         <div class="mini-controls">
-            <button id="mini-prev" class="control-btn" title="Previous" type="button">
+            <button id="mini-prev" class="control-btn" title="Previous" type="button" aria-label="Previous song">
                 <svg viewBox="0 0 24 24" fill="currentColor">
                     <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
                 </svg>
             </button>
-            <button id="mini-play" class="control-btn" type="button">
+            <button id="mini-play" class="control-btn" type="button" title="Play/Pause" aria-label="Play or pause">
                 <svg id="mini-icon-play" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M8 5v14l11-7z" />
                 </svg>
@@ -431,13 +511,14 @@
                     <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
                 </svg>
             </button>
-            <button id="mini-next" class="control-btn" title="Next" type="button">
+            <button id="mini-next" class="control-btn" title="Next" type="button" aria-label="Next song">
                 <svg viewBox="0 0 24 24" fill="currentColor">
                     <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
                 </svg>
             </button>
             <div class="mini-volume-wrap">
-                <button id="mini-volume" class="control-btn" title="Mute/Unmute" type="button">
+                <button id="mini-volume" class="control-btn" title="Mute/Unmute" type="button"
+                    aria-label="Mute or unmute">
                     <svg id="mini-volume-icon" viewBox="0 0 24 24" fill="currentColor">
                         <path
                             d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z" />
@@ -450,12 +531,13 @@
                 <input type="range" id="mini-volume-slider" class="mini-volume-slider" min="0" max="1" step="0.05"
                     value="1" aria-label="Volume">
             </div>
-            <button id="mini-open" class="control-btn" title="Open Playlist" type="button">
+            <button id="mini-open" class="control-btn" title="Open Playlist" type="button"
+                aria-label="Open playlist page">
                 <svg viewBox="0 0 24 24" fill="currentColor">
                     <path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z" />
                 </svg>
             </button>
-            <button id="mini-close" class="control-btn" title="Close Player" type="button">
+            <button id="mini-close" class="control-btn" title="Close Player" type="button" aria-label="Close player">
                 <svg viewBox="0 0 24 24" fill="currentColor">
                     <path
                         d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
@@ -471,7 +553,9 @@
     </script>
 
     <script src="atmosphere.js" defer></script>
-    <script src="global-player.js"></script>
+    <script src="notifications.js"></script>
+    <script src="pages/playlist/global-player.js"></script>
+    <script src="analytics.js" defer></script>
 </body>
 
 </html>

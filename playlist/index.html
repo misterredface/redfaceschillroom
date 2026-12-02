@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mr.redface - Playlist</title>
+    <link rel="stylesheet" href="../cursor.css">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../pages/playlist/playlist.css">
+    <link rel="prefetch" href="../">
+    <link rel="prefetch" href="../socials/">
+    <script>
+        // Public stats / likes / analytics: set to your deployed Worker URL
+        // (e.g. 'https://redface-stats.your-name.workers.dev'). While empty,
+        // tracking stays off and the stats section shows a graceful fallback.
+        window.RF_ANALYTICS_ENDPOINT = '';
+    </script>
+</head>
+
+<body>
+    <div id="mobile-warning" class="mobile-warning">
+        <div class="mobile-warning-content">
+            <h2>Desktop Recommended</h2>
+            <p>This website has phone support, but it is mostly designed for desktop.</p>
+            <button id="continue-btn" class="btn-continue" type="button">Continue</button>
+        </div>
+    </div>
+
+    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+        <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <svg class="coral-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2C7.5 7.2 5.5 10.2 5.5 13.5a6.5 6.5 0 0 0 13 0C18.5 10.2 16.5 7.2 12 2z"></path>
+        </svg>
+    </button>
+
+    <div class="nav-wrapper">
+        <nav class="nav-bar">
+            <div class="nav-highlight"><canvas></canvas></div>
+            <a href="../" class="nav-item" data-link data-nav="main"><span>Main</span></a>
+            <a href="#" class="nav-item"><span>Projects <small>(WIP)</small></span></a>
+            <a href="../socials/" class="nav-item" data-link data-nav="socials"><span>Socials</span></a>
+            <a href="../playlist/" class="nav-item active" data-link data-nav="playlist"><span>Playlist</span></a>
+            <a href="#" class="nav-item"><span>Tools <small>(WIP)</small></span></a>
+            <a href="#" class="nav-item"><span>Portfolio <small>(WIP)</small></span></a>
+        </nav>
+    </div>
+
+    <img class="background-img" src="../assets/image.png" alt="Background Image">
+    <canvas id="smoke-canvas"></canvas>
+    <canvas id="dust-canvas"></canvas>
+
+    <main class="site-container playlist-container" id="app-content">
+        <section class="section reveal visible">
+            <div class="section-header">
+                <span class="section-label">My Music</span>
+                <h2>Playlist</h2>
+            </div>
+
+            <div class="playlist-layout" id="playlist-layout">
+                <div class="player-card grid-box" id="player-card" data-opacity="0.4"
+                    style="--grid-c1: #b23a3a; --grid-c2: #1a0707;">
+                    <canvas></canvas>
+                    <div class="glass-overlay"></div>
+
+                    <div class="player-content">
+                        <div class="album-art-container">
+                            <img id="current-cover" src="../assets/image.png" alt="Album Art">
+                        </div>
+
+                        <div class="track-info">
+                            <h3 id="current-title">Select a song</h3>
+                            <p id="current-artist">-</p>
+                        </div>
+
+                        <div class="timeline-info-bg" id="timeline-info-bg">
+                            <div class="timeline-song-info">
+                                <span class="timeline-song-name loading" id="timeline-title">Loading...</span>
+                                <span class="timeline-song-artist loading" id="timeline-artist">Loading...</span>
+                            </div>
+                            <div class="timeline-progress-container loading" id="timeline-progress-container">
+                                <div class="timeline-progress-fill" id="timeline-progress-fill"></div>
+                            </div>
+                            <div class="timeline-times loading">
+                                <span id="timeline-current">0:00</span>
+                                <span id="timeline-total">0:00</span>
+                            </div>
+                        </div>
+
+
+                        <div class="player-controls">
+                            <button id="btn-shuffle" class="control-btn small-btn" title="Shuffle" type="button">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z" />
+                                </svg>
+                            </button>
+                            <button id="btn-smart-shuffle" class="control-btn small-btn" title="Smart Shuffle"
+                                type="button">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                                </svg>
+                            </button>
+
+                            <button id="btn-prev" class="control-btn" type="button" title="Previous" aria-label="Previous song">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+                                </svg>
+                            </button>
+                            <button id="btn-play" class="control-btn play-btn" type="button" title="Play/Pause" aria-label="Play or pause">
+                                <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8 5v14l11-7z" />
+                                </svg>
+                                <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                                </svg>
+                            </button>
+                            <button id="btn-next" class="control-btn" type="button" title="Next" aria-label="Next song">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+                                </svg>
+                            </button>
+
+                            <button id="btn-download" class="control-btn small-btn" title="Download this song" type="button"
+                                aria-label="Download the currently playing song">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M5 20h14v-2H5v2zm7-18v12.17l3.59-3.58L17 12l-5 5-5-5 1.41-1.41L12 14.17V2z" />
+                                </svg>
+                            </button>
+
+                            <button id="btn-repeat" class="control-btn small-btn" title="Repeat" type="button">
+                                <svg id="icon-repeat" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" />
+                                </svg>
+                                <svg id="icon-repeat-1" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                                    <path
+                                        d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z" />
+                                </svg>
+                            </button>
+
+                            <div class="volume-container">
+                                <button id="btn-volume" class="control-btn small-btn" title="Mute/Unmute" type="button">
+                                    <svg id="icon-volume" viewBox="0 0 24 24" fill="currentColor">
+                                        <path
+                                            d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+                                    </svg>
+                                    <svg id="icon-mute" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                                        <path
+                                            d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
+                                    </svg>
+                                </button>
+                                <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="1">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="song-list-container">
+                    <div class="list-header">
+                        <div class="search-bar">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+                            </svg>
+                            <input type="text" id="search-input" placeholder="Search...">
+                        </div>
+                        <button id="btn-compact" class="control-btn small-btn" title="Toggle Compact Mode"
+                            type="button">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M3 3h18v18H3V3zm16 16V5H5v14h14zM7 7h10v2H7V7zm0 4h10v2H7v-2zm0 4h7v2H7v-2z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <ul id="song-list"></ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="mini-player" class="mini-player">
+        <img id="mini-cover" src="../assets/image.png" alt="Cover">
+        <div class="mini-info">
+            <div class="mini-meta">
+                <span id="mini-title">Select a song</span>
+                <span id="mini-artist">-</span>
+            </div>
+            <div class="mini-progress" id="mini-progress" role="slider" aria-label="Song progress"
+                aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                <div class="mini-progress-fill" id="mini-progress-fill"></div>
+            </div>
+            <div class="mini-times">
+                <span id="mini-time-current">0:00</span>
+                <span id="mini-time-total">0:00</span>
+            </div>
+        </div>
+        <div class="mini-controls">
+            <button id="mini-prev" class="control-btn" title="Previous" type="button" aria-label="Previous song">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+                </svg>
+            </button>
+            <button id="mini-play" class="control-btn" type="button" title="Play/Pause" aria-label="Play or pause">
+                <svg id="mini-icon-play" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg id="mini-icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                </svg>
+            </button>
+            <button id="mini-next" class="control-btn" title="Next" type="button" aria-label="Next song">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+                </svg>
+            </button>
+            <div class="mini-volume-wrap">
+                <button id="mini-volume" class="control-btn" title="Mute/Unmute" type="button" aria-label="Mute or unmute">
+                    <svg id="mini-volume-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z" />
+                    </svg>
+                    <svg id="mini-volume-mute" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                        <path
+                            d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
+                    </svg>
+                </button>
+                <input type="range" id="mini-volume-slider" class="mini-volume-slider" min="0" max="1" step="0.05"
+                    value="1" aria-label="Volume">
+            </div>
+            <button id="mini-open" class="control-btn" title="Open Playlist" type="button" aria-label="Open playlist page">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z" />
+                </svg>
+            </button>
+            <button id="mini-close" class="control-btn" title="Close Player" type="button" aria-label="Close player">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        document.getElementById('continue-btn').addEventListener('click', () => {
+            document.getElementById('mobile-warning').classList.add('hidden');
+        });
+    </script>
+
+    <footer class="site-footer">
+        <p>&copy; All rights reserved by <span class="text-red">mr.redface</span>.</p>
+        <button id="privacy-link" class="footer-privacy-link" type="button">Privacy</button>
+    </footer>
+
+    <script src="../atmosphere.js" defer></script>
+    <script src="../grid-button.js"></script>
+    <script src="../notifications.js"></script>
+    <script src="../pages/playlist/global-player.js"></script>
+    <script src="../pages/playlist/playlist.js"></script>
+    <script src="../analytics.js" defer></script>
+
+</body>
+
+</html>

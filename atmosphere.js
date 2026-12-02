@@ -11,7 +11,7 @@
     var dustCvs = document.getElementById('dust-canvas');
     if (!smokeCvs || !dustCvs) return;
 
-    var isPlaylist = /playlist\.html/.test(location.pathname);
+    var isPlaylist = /\/playlist(\/index\.html)?\/?$/.test(location.pathname);
     // Each page gets its own character: same identity, different composition.
     var PAGE = isPlaylist
         ? { speed: 0.72, drift: 0.014, plumeShift: 2.1, dustCount: 55 }
@@ -151,6 +151,19 @@
 
     resizeSmoke(); resizeDust(); initDust();
     window.addEventListener('resize', function () { resizeSmoke(); resizeDust(); initDust(); });
+
+    // follow SPA page swaps so each page keeps its own composition
+    window.addEventListener('rf:navigate', function (e) {
+        var path = e.detail && e.detail.path ? e.detail.path : location.pathname;
+        var nowPlaylist = /\/playlist(\/index\.html)?\/?$/.test(path);
+        if (nowPlaylist !== isPlaylist) {
+            isPlaylist = nowPlaylist;
+            PAGE = isPlaylist
+                ? { speed: 0.72, drift: 0.014, plumeShift: 2.1, dustCount: 55 }
+                : { speed: 1.0, drift: 0.011, plumeShift: 0.0, dustCount: 75 };
+            initDust();
+        }
+    });
 
     var last = performance.now(), start = last;
     function frame(now) {

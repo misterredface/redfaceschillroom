@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mr.redface - Not Found</title>
+    <meta name="robots" content="noindex">
+    <style>
+        :root {
+            --bg-void: #0B0A0B;
+            --red-dark: #3d1118;
+            --red-accent: #8F1D2C;
+            --red-glow: #C43D4F;
+            --text: #EAE4E5;
+            --text-dim: #beb4b7;
+            --text-muted: #9A8D92;
+            --border: #302329;
+            --border-warm: rgba(143, 29, 44, 0.45);
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-void);
+            background-image: radial-gradient(ellipse 65% 55% at 12% 15%, rgba(143, 29, 44, 0.32) 0%, transparent 70%),
+                radial-gradient(ellipse 45% 40% at 88% 88%, rgba(23, 61, 48, 0.45) 0%, transparent 65%);
+            font-family: Arial, sans-serif;
+            color: var(--text);
+            text-align: center;
+        }
+
+        .nf-card {
+            background: rgba(20, 17, 20, 0.72);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 48px 56px;
+            max-width: 440px;
+            margin: 24px;
+        }
+
+        .nf-code {
+            font-size: 64px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: var(--red-glow);
+            text-shadow: 0 0 24px rgba(196, 61, 79, 0.4);
+        }
+
+        .nf-card h1 {
+            font-size: 20px;
+            margin: 14px 0 10px;
+        }
+
+        .nf-card p {
+            font-size: 13px;
+            color: var(--text-dim);
+            line-height: 1.6;
+            margin: 0 0 24px;
+        }
+
+        .nf-btn {
+            display: inline-block;
+            padding: 10px 26px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--text);
+            background: var(--red-dark);
+            border: 1px solid var(--border-warm);
+            transition: background 0.25s ease;
+        }
+
+        .nf-btn:hover {
+            background: var(--red-accent);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="nf-card">
+        <div class="nf-code">404</div>
+        <h1>This corner of the Chill Room doesn't exist.</h1>
+        <p id="nf-msg">The page you were looking for is not here. Taking you back to safety...</p>
+        <a class="nf-btn" id="nf-home" href="./">Back to Main</a>
+    </div>
+
+    <script>
+        (function () {
+            // Soft-404 clean URL helper: GitHub Pages serves this file at ANY
+            // unknown URL, so we get one chance to recover typos like
+            // /playlist (missing slash) or /socails (typo).
+            var seg = location.pathname.split('/').filter(Boolean).pop() || '';
+            var hasExtension = /\.[a-z0-9]+$/i.test(seg);
+            var alreadyTried = false;
+            try {
+                alreadyTried = sessionStorage.getItem('rf404') === location.pathname;
+                sessionStorage.setItem('rf404', location.pathname);
+            } catch (e) { }
+
+            if (!alreadyTried && seg && !hasExtension) {
+                // try <slug>/ relative to the current directory (works with
+                // any project prefix like /redfaceschillroom/)
+                var target = seg + '/';
+                fetch(target, { method: 'HEAD' })
+                    .then(function (r) {
+                        if (r.ok) location.replace(target);
+                    })
+                    .catch(function () { });
+            }
+
+            // never loop forever: after 4s fall back to the site root
+            setTimeout(function () {
+                var home = new URL('./', location.href).href;
+                if (location.pathname.replace(/[^/]+\/?$/, '') !== home) location.replace(home);
+            }, 4000);
+        })();
+    </script>
+</body>
+
+</html>

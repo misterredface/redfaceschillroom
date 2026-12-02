@@ -1137,8 +1137,8 @@ body::before {
     border-radius: 999px;
     display: flex;
     align-items: center;
-    padding: 8px 16px;
-    gap: 16px;
+    padding: 8px 12px;
+    gap: 10px;
     backdrop-filter: blur(20px);
     z-index: 9999;
     transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -1150,8 +1150,8 @@ body::before {
 }
 
 .mini-player img {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     object-fit: cover;
     border: 1px solid var(--border);
@@ -1161,7 +1161,52 @@ body::before {
     flex: 1;
     display: flex;
     flex-direction: column;
+    gap: 3px;
     overflow: hidden;
+}
+
+.mini-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* ---------- mini player progress (all breakpoints; times row is desktop-only) ---------- */
+.mini-progress {
+    position: relative;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    cursor: pointer;
+    touch-action: none;
+}
+
+[data-theme="light"] .mini-progress {
+    background: rgba(0, 0, 0, 0.12);
+}
+
+.mini-progress:focus-visible {
+    outline: 2px solid var(--red-glow);
+    outline-offset: 2px;
+}
+
+.mini-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--red-dark), var(--red-accent) 55%, var(--red-glow));
+    transition: width 0.25s linear;
+}
+
+.mini-times {
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.4px;
 }
 
 #mini-title {
@@ -1180,12 +1225,17 @@ body::before {
 
 .mini-controls {
     display: flex;
-    gap: 8px;
+    gap: 3px;
+    flex-shrink: 0;
+}
+
+.mini-controls .control-btn {
+    padding: 4px;
 }
 
 .mini-controls .control-btn svg {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
 }
 
 /* ---------- atmosphere canvases (RedFace identity) ---------- */
@@ -1377,6 +1427,25 @@ main.page-in {
     align-items: center;
 }
 
+/* invisible bridge over the 12px gap between the button and the popup
+   slider — without it, the popup used to vanish mid-move and the slider
+   could "run away" while the user tried to grab it */
+.mini-volume-wrap::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 100%;
+    width: 130px;
+    height: 14px;
+    display: none;
+    pointer-events: auto;
+}
+
+.mini-volume-wrap:hover::after {
+    display: block;
+}
+
 .mini-volume-slider {
     position: absolute;
     bottom: calc(100% + 12px);
@@ -1397,4 +1466,523 @@ main.page-in {
     opacity: 1;
     pointer-events: auto;
     transform: translateX(-50%) translateY(0) scale(1);
+}
+
+/* ============================================================
+   New in this update (appended)
+   ============================================================ */
+
+/* ---------- toast notifications ---------- */
+#toast-container {
+    position: fixed;
+    right: 20px;
+    bottom: 96px;
+    z-index: 10001;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-end;
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red-accent);
+    color: var(--text);
+    padding: 11px 16px;
+    border-radius: 12px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    font-size: 13px;
+    max-width: 340px;
+    pointer-events: auto;
+    animation: toast-in 0.3s ease;
+}
+
+.toast svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.toast-success {
+    border-left-color: var(--green-soft);
+}
+
+.toast-success svg {
+    color: var(--green-soft);
+}
+
+.toast-error {
+    border-left-color: var(--red-glow);
+}
+
+.toast-error svg {
+    color: var(--red-glow);
+}
+
+.toast-warn {
+    border-left-color: #d0a13c;
+}
+
+.toast-warn svg {
+    color: #d0a13c;
+}
+
+.toast-info svg {
+    color: var(--text-muted);
+}
+
+.toast-out {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (max-width: 768px) {
+    #toast-container {
+        left: 16px;
+        right: 16px;
+        bottom: 100px;
+        align-items: stretch;
+    }
+
+    .toast {
+        max-width: none;
+    }
+}
+
+/* ---------- analytics consent banner ---------- */
+.rf-consent-banner {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 10000;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-dim);
+}
+
+[data-theme="light"] .rf-consent-banner {
+    box-shadow: 0 14px 34px rgba(120, 100, 100, 0.25);
+}
+
+.rf-consent-text strong {
+    color: var(--text);
+}
+
+.rf-privacy-open {
+    background: none;
+    border: none;
+    color: var(--red-glow);
+    cursor: pointer;
+    font-size: inherit;
+    font-family: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    padding: 0;
+}
+
+.rf-consent-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.rf-btn {
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'TitleFont', Arial, sans-serif;
+    transition: background 0.25s ease, border-color 0.25s ease;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+}
+
+.rf-btn-solid {
+    background: var(--red-dark);
+    border-color: var(--border-warm);
+}
+
+.rf-btn-solid:hover {
+    background: var(--red-accent);
+}
+
+.rf-btn-ghost:hover {
+    border-color: var(--border-warm);
+}
+
+@media (max-width: 768px) {
+    .rf-consent-banner {
+        left: 12px;
+        right: 12px;
+        max-width: none;
+        bottom: 12px;
+    }
+}
+
+/* ---------- privacy modal ---------- */
+.rf-privacy-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10002;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(8, 6, 10, 0.7);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.rf-privacy-modal.open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.rf-modal-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-warm);
+    border-radius: 18px;
+    max-width: 580px;
+    width: 100%;
+    max-height: 82vh;
+    overflow-y: auto;
+    padding: 26px 28px;
+    transform: translateY(12px);
+    transition: transform 0.3s ease;
+}
+
+.rf-privacy-modal.open .rf-modal-card {
+    transform: none;
+}
+
+.rf-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.rf-modal-head h3 {
+    font-family: 'TitleFont', Arial, sans-serif;
+    font-size: 22px;
+    color: var(--text);
+}
+
+.rf-modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 26px;
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.2s ease;
+}
+
+.rf-modal-close:hover {
+    color: var(--red-glow);
+}
+
+.rf-modal-body p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+}
+
+.rf-vid-line code {
+    background: var(--chip-bg);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--red-glow);
+    word-break: break-all;
+}
+
+/* ---------- footer privacy link ---------- */
+.footer-privacy-link {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    margin-top: 6px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.25s ease;
+}
+
+.footer-privacy-link:hover {
+    color: var(--red-glow);
+}
+
+/* ---------- public stats + like (main page) ---------- */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 18px;
+}
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.1);
+    padding: 22px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 112px;
+    transition: border-color 0.3s ease;
+}
+
+.stat-card:hover {
+    border-color: var(--border-warm);
+}
+
+[data-theme="light"] .stat-card {
+    background: rgba(0, 0, 0, 0.03);
+}
+
+.stat-card>canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.stat-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+}
+
+.stat-value {
+    font-family: 'TitleFont', Arial, sans-serif;
+    font-size: 34px;
+    color: var(--text);
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+}
+
+.like-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 4px;
+    display: flex;
+    transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.like-btn .heart-icon {
+    width: 34px;
+    height: 34px;
+}
+
+.like-btn:hover {
+    color: var(--red-glow);
+    transform: scale(1.08);
+}
+
+.like-btn.liked {
+    color: var(--red-glow);
+}
+
+.like-btn.liked .heart-icon {
+    fill: var(--red-accent);
+    stroke: var(--red-glow);
+    filter: drop-shadow(0 0 10px rgba(196, 61, 79, 0.45));
+}
+
+.like-btn.pop {
+    animation: like-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes like-pop {
+    0% {
+        transform: scale(0.7);
+    }
+
+    55% {
+        transform: scale(1.25);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.stats-note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .toast,
+    .like-btn.pop,
+    .mini-progress-fill {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* ---------- desktop mini player: top-left, rectangular (v2) ----------
+   Compact two-column grid so artwork, meta, timeline, times and the
+   full control row all fit without squeezing the info column to 0. */
+@media (min-width: 769px) {
+    .mini-player {
+        top: 84px;
+        left: 20px;
+        right: auto;
+        bottom: auto;
+        transform: translateY(-16px);
+        width: 322px;
+        max-width: calc(100vw - 40px);
+        border-radius: 18px;
+        padding: 12px 14px;
+        gap: 9px;
+        display: grid;
+        grid-template-columns: 46px 1fr;
+        grid-template-areas:
+            "img meta"
+            "progress progress"
+            "times times"
+            "controls controls";
+        align-items: center;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease, visibility 0.3s;
+    }
+
+    .mini-player.active {
+        transform: translateY(0);
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    .mini-player img {
+        grid-area: img;
+        width: 46px;
+        height: 46px;
+        border-radius: 11px;
+    }
+
+    .mini-info {
+        grid-area: meta;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .mini-meta {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .mini-progress {
+        grid-area: progress;
+        height: 6px;
+    }
+
+    .mini-times {
+        grid-area: times;
+        display: flex;
+    }
+
+    .mini-controls {
+        grid-area: controls;
+        justify-content: center;
+        gap: 3px;
+        flex-wrap: nowrap;
+    }
+
+    .mini-controls .control-btn {
+        padding: 5px;
+    }
+
+    .mini-controls .control-btn svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    /* on desktop the volume slider sits inline instead of popping up */
+    .mini-volume-slider {
+        position: static;
+        transform: none;
+        opacity: 1;
+        pointer-events: auto;
+        width: 84px;
+        filter: none;
+        transition: none;
+    }
+
+    .mini-volume-wrap::after {
+        display: none;
+    }
+}
+
+/* true top-left corner once the nav can no longer collide with it */
+@media (min-width: 1200px) {
+    .mini-player {
+        top: 24px;
+        left: 24px;
+    }
 }
