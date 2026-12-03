@@ -478,7 +478,28 @@ const miniNext = document.getElementById('mini-next');
 if (miniNext) miniNext.addEventListener('click', () => window.nextSong(false));
 
 const miniVolume = document.getElementById('mini-volume');
-if (miniVolume) miniVolume.addEventListener('click', () => window.toggleMute());
+if (miniVolume) {
+    const volumeWrap = miniVolume.closest('.mini-volume-wrap');
+    const isCoarsePointer = window.matchMedia('(hover: none)').matches;
+    if (isCoarsePointer && volumeWrap) {
+        // Touch devices have no hover, so the popup volume slider can never
+        // open by hovering. First tap on the icon opens the popover, the
+        // next tap toggles mute, and tapping anywhere else closes it.
+        // (Registered BEFORE the mute listener below; stopImmediatePropagation
+        // stops the mute toggle from running on the opening tap.)
+        miniVolume.addEventListener('click', e => {
+            if (!volumeWrap.classList.contains('open')) {
+                e.stopImmediatePropagation();
+                volumeWrap.classList.add('open');
+            }
+        });
+        document.addEventListener('pointerdown', e => {
+            if (!volumeWrap.contains(e.target)) volumeWrap.classList.remove('open');
+        });
+        window.addEventListener('blur', () => volumeWrap.classList.remove('open'));
+    }
+    miniVolume.addEventListener('click', () => window.toggleMute());
+}
 
 const miniVolSlider = document.getElementById('mini-volume-slider');
 if (miniVolSlider) miniVolSlider.addEventListener('input', e => window.setVolume(parseFloat(e.target.value)));

@@ -10,9 +10,8 @@
     <link rel="prefetch" href="playlist/">
     <link rel="prefetch" href="socials/">
     <script>
-        // Public stats / likes / analytics: set to your deployed Worker URL
-        // (e.g. 'https://redface-stats.your-name.workers.dev'). While empty,
-        // tracking stays off and the stats section shows a graceful fallback.
+        // Public stats / likes / analytics: your deployed Worker URL.
+        // While empty, tracking stays off and the stats widget stays blank.
         window.RF_ANALYTICS_ENDPOINT = 'https://redface-stats.m-mohabatdar.workers.dev';
     </script>
 </head>
@@ -417,53 +416,6 @@
             </div>
         </section>
 
-        <div class="divider"></div>
-
-        <section id="site-stats" class="section reveal">
-            <div class="section-header">
-                <span class="section-label">09. Chill Room</span>
-                <h2>Website Stats</h2>
-            </div>
-            <div class="stats-grid">
-                <div class="stat-card grid-box" style="--grid-c1: #b23a3a; --grid-c2: #1a0707;">
-                    <canvas></canvas>
-                    <div class="stat-body">
-                        <span class="stat-value" id="stat-visitors">&mdash;</span>
-                        <span class="stat-label">Total Visitors</span>
-                    </div>
-                </div>
-                <div class="stat-card grid-box" style="--grid-c1: #6a9a7c; --grid-c2: #163023;">
-                    <canvas></canvas>
-                    <div class="stat-body">
-                        <span class="stat-value" id="stat-views">&mdash;</span>
-                        <span class="stat-label">Page Views</span>
-                    </div>
-                </div>
-                <div class="stat-card grid-box" style="--grid-c1: #9999FF; --grid-c2: #1a1030;">
-                    <canvas></canvas>
-                    <div class="stat-body">
-                        <span class="stat-value" id="stat-likes">&mdash;</span>
-                        <span class="stat-label">Likes</span>
-                    </div>
-                </div>
-                <div class="stat-card stat-like-card grid-box" style="--grid-c1: #b23a3a; --grid-c2: #1a0707;">
-                    <canvas></canvas>
-                    <div class="stat-body">
-                        <button id="like-btn" class="like-btn" type="button" aria-label="Like this website"
-                            title="Like this website">
-                            <svg class="heart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <path
-                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
-                                </path>
-                            </svg>
-                        </button>
-                        <span class="stat-label" id="like-label">Like this site</span>
-                    </div>
-                </div>
-            </div>
-            <p class="stats-note" id="stats-note">Live numbers appear here once the stats service is connected.</p>
-        </section>
     </main>
 
     <footer class="site-footer">
@@ -481,6 +433,56 @@
     <script src="grid-button.js"></script>
     <script src="main.js"></script>
 
+    <!-- Top-right live stats widget. Lives OUTSIDE <main> on purpose: the
+         SPA page swap only replaces <main>, so this element (and its live
+         numbers) survive navigating to /playlist/ and /socials/ and back. -->
+    <aside id="rf-stats-widget" class="rf-stats-widget grid-box"
+        style="--grid-c1: #b23a3a; --grid-c2: #1a0707;" data-opacity="0.12"
+        aria-label="Website statistics">
+        <canvas></canvas>
+        <div class="rfsw-head">
+            <span class="rfsw-pulse" aria-hidden="true"></span>
+            <span class="rfsw-title">Chill Room</span>
+            <span class="rfsw-live">live</span>
+        </div>
+        <div class="rfsw-rows">
+            <div class="rfsw-row" title="Unique visitors">
+                <svg class="rfsw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+                <span class="rfsw-num" id="stat-visitors">&mdash;</span>
+                <span class="rfsw-label">Visitors</span>
+            </div>
+            <div class="rfsw-row" title="Total page views">
+                <svg class="rfsw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                </svg>
+                <span class="rfsw-num" id="stat-views">&mdash;</span>
+                <span class="rfsw-label">Views</span>
+            </div>
+            <div class="rfsw-row rfsw-row-like" title="Likes">
+                <button id="like-btn" class="like-btn" type="button" aria-label="Like this website"
+                    title="Like this website">
+                    <svg class="heart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                        </path>
+                    </svg>
+                </button>
+                <span class="rfsw-num" id="stat-likes">&mdash;</span>
+                <span class="rfsw-label" id="like-label">Like this site</span>
+            </div>
+        </div>
+        <span class="rfsw-note" id="stats-note"></span>
+    </aside>
+
     <div id="mini-player" class="mini-player">
         <img id="mini-cover" src="assets/image.png" alt="Cover">
         <div class="mini-info">
@@ -488,8 +490,8 @@
                 <span id="mini-title">Select a song</span>
                 <span id="mini-artist">-</span>
             </div>
-            <div class="mini-progress" id="mini-progress" role="slider" aria-label="Song progress" aria-valuemin="0"
-                aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="mini-progress" id="mini-progress" role="slider" aria-label="Song progress"
+                aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
                 <div class="mini-progress-fill" id="mini-progress-fill"></div>
             </div>
             <div class="mini-times">
@@ -517,8 +519,7 @@
                 </svg>
             </button>
             <div class="mini-volume-wrap">
-                <button id="mini-volume" class="control-btn" title="Mute/Unmute" type="button"
-                    aria-label="Mute or unmute">
+                <button id="mini-volume" class="control-btn" title="Mute/Unmute" type="button" aria-label="Mute or unmute">
                     <svg id="mini-volume-icon" viewBox="0 0 24 24" fill="currentColor">
                         <path
                             d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z" />
@@ -531,8 +532,7 @@
                 <input type="range" id="mini-volume-slider" class="mini-volume-slider" min="0" max="1" step="0.05"
                     value="1" aria-label="Volume">
             </div>
-            <button id="mini-open" class="control-btn" title="Open Playlist" type="button"
-                aria-label="Open playlist page">
+            <button id="mini-open" class="control-btn" title="Open Playlist" type="button" aria-label="Open playlist page">
                 <svg viewBox="0 0 24 24" fill="currentColor">
                     <path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z" />
                 </svg>

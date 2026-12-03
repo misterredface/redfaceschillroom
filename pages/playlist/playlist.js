@@ -68,7 +68,17 @@ async function downloadCurrentSong() {
             a.click();
             a.remove();
         } catch (e) { }
-        if (window.notify) window.notify('Download failed - the file could not be read.', 'error');
+        // tell the owner exactly WHY it failed (404 = the mp3 is not on the
+        // server, e.g. not uploaded to the repo / wrong name or folder case)
+        const m = /HTTP (\d+)/.exec(err && err.message);
+        const status = m ? m[1] : null;
+        if (window.notify) {
+            if (status === '404') {
+                window.notify('"' + fileName + '" is missing on the server (404). Upload it to pages/playlist/songs/ with the exact name from songs.json.', 'error');
+            } else {
+                window.notify('Download failed' + (status ? ' (HTTP ' + status + ')' : '') + ' - the file could not be read.', 'error');
+            }
+        }
     } finally {
         if (btn) btn.classList.remove('busy');
     }

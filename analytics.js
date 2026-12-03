@@ -155,15 +155,20 @@
         return info;
     }
 
-    /* ---------------- tracking ---------------- */
+    /* ---------------- tracking ----------------
+       NOTE: the tracking path used to be /api/track. Ad blockers (uBlock,
+       AdGuard, Brave ...) match generic URL patterns like "/track" and
+       silently killed every pageview with ERR_BLOCKED_BY_CLIENT - which is
+       why views/visits stayed at 0 while likes worked. The path is now
+       /api/visit (the Worker still accepts the old path as an alias). */
     function send(payload) {
         if (!ENDPOINT) return;
         const body = JSON.stringify(Object.assign({ site: SITE_ID }, payload));
         try {
             if (navigator.sendBeacon) {
-                navigator.sendBeacon(ENDPOINT + '/api/track', new Blob([body], { type: 'application/json' }));
+                navigator.sendBeacon(ENDPOINT + '/api/visit', new Blob([body], { type: 'application/json' }));
             } else {
-                fetch(ENDPOINT + '/api/track', {
+                fetch(ENDPOINT + '/api/visit', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: body,
@@ -204,7 +209,11 @@
     }
 
     window.addEventListener('rf:navigate', e => {
-        if (e.detail && e.detail.path) trackPageview(e.detail.path);
+        if (e.detail && e.detail.path) {
+            trackPageview(e.detail.path);
+            // keep the top-right stats widget fresh after every page swap
+            window.rfRefreshPublicStats();
+        }
     });
 
     /* ---------------- consent banner + privacy modal ---------------- */
@@ -267,6 +276,7 @@
             '<button type="button" class="rf-btn rf-btn-ghost" data-consent="denied">Decline stats</button>' +
             '<button type="button" class="rf-btn rf-btn-solid" data-consent="granted">Allow stats</button>' +
             '</div>' +
+            '<p class="rf-privacy-footnote">So read privacy before accepting something =))</p>' +
             '</div></div>';
         modal.querySelector('.rf-modal-close').addEventListener('click', () => modal.classList.remove('open'));
         modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
@@ -303,54 +313,82 @@
         requestAnimationFrame(step);
     }
 
-    /* ---------------- public stats widget (main page) ---------------- */
-    async function loadPublicStats() {
-        const vEl = document.getElementById('stat-visitors');
-        const pEl = document.getElementById('stat-views');
-        const lEl = document.getElementById('stat-likes');
-        const note = document.getElementById('stats-note');
-        if (!vEl && !pEl && !lEl) return;
+    /* ---------------- public stats widget ----------------
+       The widget (#rf-stats-widget) lives OUTSIDE <main>, so it survives SPA
+       page swaps. Element lookups are still re-done on every fetch, so the
+       code keeps working even if the widget markup ever moves. */
+    function statsElements() {
+        return {
+            v: document.getElementById('stat-visitors'),
+            p: document.getElementById('stat-views'),
+            l: document.getElementById('stat-likes'),
+            note: document.getElementById('stats-note')
+        };
+    }
 
-        if (!ENDPOINT) {
-            // graceful fallback: keep the em-dashes, explain why
-            if (note) note.textContent = 'Live numbers appear here once the stats service is connected.';
-            return;
-        }
-        try {
-            const res = await fetch(ENDPOINT + '/api/stats');
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            const data = await res.json();
-            animateNumber(vEl, data.visitors || 0);
-            animateNumber(pEl, data.views || 0);
-            animateNumber(lEl, data.likes || 0);
-            if (note) note.textContent = 'Updated ' + new Date().toLocaleTimeString() + ' - refreshes every minute.';
-            // poll quietly so numbers stay current
-            clearInterval(window.__rfStatsTimer);
-            window.__rfStatsTimer = setInterval(async () => {
-                try {
-                    const r = await fetch(ENDPOINT + '/api/stats');
-                    if (!r.ok) return;
-                    const d = await r.json();
-                    animateNumber(vEl, d.visitors || 0);
-                    animateNumber(pEl, d.views || 0);
-                    animateNumber(lEl, d.likes || 0);
-                } catch (e) { }
-            }, 60000);
-        } catch (e) {
-            if (note) note.textContent = 'Stats service is not reachable right now - showing no numbers instead of fake ones.';
+    async function fetchStats() {
+        const res = await fetch(ENDPOINT + '/api/summary');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+    }
+
+    function renderStats(data) {
+        const els = statsElements();
+        animateNumber(els.v, data.visitors || 0);
+        animateNumber(els.p, data.views || 0);
+        animateNumber(els.l, data.likes || 0);
+        if (els.note) els.note.textContent = '';
+    }
+
+    function statsFailNote() {
+        const els = statsElements();
+        if (els.note) {
+            els.note.textContent = 'Stats unreachable (offline or blocked by an ad blocker) - no fake numbers shown.';
         }
     }
 
-    /* ---------------- like button (main page) ---------------- */
+    async function loadPublicStats() {
+        const els = statsElements();
+        if (!els.v && !els.p && !els.l) return;
+
+        if (!ENDPOINT) {
+            // graceful fallback: keep the em-dashes, explain why
+            if (els.note) els.note.textContent = 'Live numbers appear here once the stats service is connected.';
+            return;
+        }
+        try {
+            renderStats(await fetchStats());
+        } catch (e) {
+            statsFailNote();
+        }
+        // poll quietly so numbers stay current (re-queries the DOM each tick)
+        if (!window.__rfStatsTimer) {
+            window.__rfStatsTimer = setInterval(async () => {
+                try {
+                    renderStats(await fetchStats());
+                } catch (e) { }
+            }, 60000);
+        }
+    }
+
+    /* re-bind the like button + re-fetch stats; safe to call repeatedly
+       (used after SPA page swaps) */
+    window.rfRefreshPublicStats = () => {
+        initLikeButton();
+        loadPublicStats();
+    };
+
+    /* ---------------- like button ---------------- */
     function initLikeButton() {
         const btn = document.getElementById('like-btn');
+        if (!btn || btn.dataset.rfLikeBound) return;
+        btn.dataset.rfLikeBound = '1';
         const label = document.getElementById('like-label');
-        if (!btn) return;
 
         function setLiked(liked, count) {
             btn.classList.toggle('liked', liked);
             btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
-            if (label) label.textContent = liked ? 'You liked this site' : 'Like this site';
+            if (label) label.textContent = liked ? 'Liked' : 'Like this site';
             const lEl = document.getElementById('stat-likes');
             if (typeof count === 'number' && lEl && ENDPOINT) animateNumber(lEl, count);
         }
