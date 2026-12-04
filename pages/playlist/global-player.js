@@ -168,26 +168,51 @@ window.toggleMute = () => {
 
 window.loadSongs = () => {
     if (!songsPromise) {
-        songsPromise = fetch(window.resolvePlaylistPath('songs.json') + '?t=' + Date.now())
-            .then(res => {
-                if (!res.ok) throw new Error('songs.json not found');
-                return res.json();
-            })
-            .then(data => {
-                globalSongs = data.map(item => {
-                    const song = typeof item === 'string' ? { file: item } : item;
-                    const fileName = decodeURIComponent(String(song.file).split('/').pop() || '').replace(/\.[^.]+$/, '');
-                    return {
-                        title: song.title || fileName || 'Unknown Title',
-                        artist: song.artist || 'Unknown Artist',
-                        album: song.album || '',
-                        cover: song.cover || '',
-                        file: song.file
-                    };
-                });
-                globalSongs.sort((a, b) => a.title.localeCompare(b.title));
-                return globalSongs;
+        /* Songs now come from the Cloudflare Worker (uploaded via /admin,
+           streamed from /api/song/<id> which also counts plays/downloads).
+           If the Worker is unreachable or has no songs yet, fall back to the
+           local pages/playlist/songs.json so the player keeps working. */
+        const ENDPOINT = (window.RF_ANALYTICS_ENDPOINT || '').replace(/\/+$/, '');
+        const fromWorker = ENDPOINT
+            ? fetch(ENDPOINT + '/api/songs?t=' + Date.now())
+                .then(res => {
+                    if (!res.ok) throw new Error('worker songs unavailable');
+                    return res.json();
+                })
+                .then(data => {
+                    const list = ((data && data.songs) || []).map(s => ({
+                        title: s.title || 'Unknown Title',
+                        artist: s.artist || 'Unknown Artist',
+                        album: s.album || '',
+                        cover: s.cover || '',
+                        file: ENDPOINT + '/api/song/' + s.id
+                    }));
+                    if (!list.length) throw new Error('no songs uploaded yet');
+                    return list;
+                })
+            : Promise.reject(new Error('no worker endpoint configured'));
+
+        songsPromise = fromWorker.catch(() =>
+            fetch(window.resolvePlaylistPath('songs.json') + '?t=' + Date.now())
+                .then(res => {
+                    if (!res.ok) throw new Error('songs.json not found');
+                    return res.json();
+                })
+        ).then(data => {
+            globalSongs = data.map(item => {
+                const song = typeof item === 'string' ? { file: item } : item;
+                const fileName = decodeURIComponent(String(song.file).split('/').pop() || '').replace(/\.[^.]+$/, '');
+                return {
+                    title: song.title || fileName || 'Unknown Title',
+                    artist: song.artist || 'Unknown Artist',
+                    album: song.album || '',
+                    cover: song.cover || '',
+                    file: song.file
+                };
             });
+            globalSongs.sort((a, b) => a.title.localeCompare(b.title));
+            return globalSongs;
+        });
         songsPromise.catch(() => {
             songsPromise = null;
         });

@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="../pages/socials/socials.css">
     <link rel="prefetch" href="../">
     <link rel="prefetch" href="../playlist/">
+    <link rel="icon" type="image/svg+xml" href="https://misterredface.github.io/redfaceschillroom/favicon.svg">
     <script>
         // Public stats / likes / analytics: your deployed Worker URL.
         // While empty, tracking stays off and the stats widget stays blank.
@@ -73,8 +74,7 @@
             </div>
 
             <p class="socials-intro">
-                Every place you can find me online. Cards are managed through
-                <code>pages/socials/socials.json</code> — add, edit, reorder or remove them there.
+                Every place you can find me online.
             </p>
 
             <div class="socials-grid" id="socials-grid">
@@ -86,9 +86,8 @@
     <!-- Top-right live stats widget. Lives OUTSIDE <main> on purpose: the
          SPA page swap only replaces <main>, so this element (and its live
          numbers) survive navigating between pages. -->
-    <aside id="rf-stats-widget" class="rf-stats-widget grid-box"
-        style="--grid-c1: #b23a3a; --grid-c2: #1a0707;" data-opacity="0.12"
-        aria-label="Website statistics">
+    <aside id="rf-stats-widget" class="rf-stats-widget grid-box" style="--grid-c1: #b23a3a; --grid-c2: #1a0707;"
+        data-opacity="0.12" aria-label="Website statistics">
         <canvas></canvas>
         <div class="rfsw-head">
             <span class="rfsw-pulse" aria-hidden="true"></span>
@@ -140,8 +139,8 @@
                 <span id="mini-title">Select a song</span>
                 <span id="mini-artist">-</span>
             </div>
-            <div class="mini-progress" id="mini-progress" role="slider" aria-label="Song progress"
-                aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="mini-progress" id="mini-progress" role="slider" aria-label="Song progress" aria-valuemin="0"
+                aria-valuemax="100" aria-valuenow="0" tabindex="0">
                 <div class="mini-progress-fill" id="mini-progress-fill"></div>
             </div>
             <div class="mini-times">
@@ -169,7 +168,8 @@
                 </svg>
             </button>
             <div class="mini-volume-wrap">
-                <button id="mini-volume" class="control-btn" title="Mute/Unmute" type="button" aria-label="Mute or unmute">
+                <button id="mini-volume" class="control-btn" title="Mute/Unmute" type="button"
+                    aria-label="Mute or unmute">
                     <svg id="mini-volume-icon" viewBox="0 0 24 24" fill="currentColor">
                         <path
                             d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z" />
@@ -182,7 +182,8 @@
                 <input type="range" id="mini-volume-slider" class="mini-volume-slider" min="0" max="1" step="0.05"
                     value="1" aria-label="Volume">
             </div>
-            <button id="mini-open" class="control-btn" title="Open Playlist" type="button" aria-label="Open playlist page">
+            <button id="mini-open" class="control-btn" title="Open Playlist" type="button"
+                aria-label="Open playlist page">
                 <svg viewBox="0 0 24 24" fill="currentColor">
                     <path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z" />
                 </svg>

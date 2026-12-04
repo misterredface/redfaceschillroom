@@ -156,19 +156,20 @@
     }
 
     /* ---------------- tracking ----------------
-       NOTE: the tracking path used to be /api/track. Ad blockers (uBlock,
-       AdGuard, Brave ...) match generic URL patterns like "/track" and
-       silently killed every pageview with ERR_BLOCKED_BY_CLIENT - which is
-       why views/visits stayed at 0 while likes worked. The path is now
-       /api/visit (the Worker still accepts the old path as an alias). */
+       NOTE: the tracking path used to be /api/track, then /api/visit. Ad
+       blockers (uBlock, AdGuard, Brave ...) match generic URL patterns like
+       "/track" and "/visit" and silently killed every pageview with
+       ERR_BLOCKED_BY_CLIENT - which is why views/visits stayed at 0 while
+       likes worked. The path is now /api/wave (the Worker still accepts the
+       old paths as aliases). */
     function send(payload) {
         if (!ENDPOINT) return;
         const body = JSON.stringify(Object.assign({ site: SITE_ID }, payload));
         try {
             if (navigator.sendBeacon) {
-                navigator.sendBeacon(ENDPOINT + '/api/visit', new Blob([body], { type: 'application/json' }));
+                navigator.sendBeacon(ENDPOINT + '/api/wave', new Blob([body], { type: 'application/json' }));
             } else {
-                fetch(ENDPOINT + '/api/visit', {
+                fetch(ENDPOINT + '/api/wave', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: body,

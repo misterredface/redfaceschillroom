@@ -41,7 +41,12 @@ async function downloadCurrentSong() {
         return;
     }
     const url = window.resolvePlaylistPath(song.file);
-    const fileName = decodeURIComponent(String(song.file).split('/').pop() || 'song');
+    // Worker songs stream from /api/song/<id>, which has no file extension;
+    // in that case build a friendly filename from the song title instead.
+    const baseName = decodeURIComponent(String(song.file).split('/').pop() || 'song');
+    const hasExt = /\.(mp3|ogg|wav|m4a|aac|flac|webm)$/i.test(baseName);
+    const fileName = hasExt ? baseName
+        : ((song.title || baseName || 'song').replace(/[\\/:*?"<>|]/g, '').trim() || 'song') + '.mp3';
     const btn = document.getElementById('btn-download');
     if (btn) btn.classList.add('busy');
     try {
